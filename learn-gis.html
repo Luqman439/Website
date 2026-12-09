@@ -20,7 +20,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#0d1b24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 
 </head>
@@ -28,8 +28,8 @@
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
     <a class="brand" href="index.html" aria-label="GISpatial Stratic – home">
-      <img class="logo-desktop" src="assets/img/logo/logo-horizontal.png" alt="GISpatial Stratic logo" width="640" height="346">
-      <img class="logo-mobile" src="assets/img/logo/logo-icon.png" alt="GISpatial Stratic logo" width="256" height="416">
+      <img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200">
+      <img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200">
       <span class="brand-text">GISpatial Stratic<small>GIS · REMOTE SENSING</small></span>
     </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
@@ -39,13 +39,30 @@
 <main>
 
 <section class="page-hero"><div class="container"><span class="eyebrow">Learn GIS</span><h1>Learn GIS & Remote Sensing online</h1>
-<p class="lead" style="margin-top:.8rem">Practical, project-based training for students and professionals who want to become GIS specialists.</p></div></section>
+<p class="lead" style="margin-top:.8rem">Practical, project-based training for students and professionals who want to become GIS specialists.</p>
+<div class="btn-row"><a class="btn btn-globe" href="#projections">🧭 Try the projection lab</a></div></div></section>
 <section><div class="container"><div class="grid g2"><article class="card course"><h3>GIS for Beginners</h3><div class="meta"><span class="badge">Beginner</span><span class="chip">4 weeks · online</span></div><p>Start from zero: GIS concepts, coordinate systems, vector & raster data, and your first professional map.</p><ul><li>QGIS / ArcGIS Pro basics</li><li>Coordinate systems & projections</li><li>Digitizing & editing</li><li>Map layout & export</li></ul>
 <p style="margin-top:1rem"><a class="btn btn-outline" data-wa="Hello GISpatial Stratic, I am interested in the course: GIS for Beginners" href="#">Ask about this course</a></p></article><article class="card course"><h3>Remote Sensing with Satellite Data</h3><div class="meta"><span class="badge">Intermediate</span><span class="chip">4 weeks · online</span></div><p>Download and process Sentinel and Landsat imagery, calculate indices and classify land cover.</p><ul><li>Sentinel-2 & Landsat data</li><li>NDVI, NDWI, LST</li><li>Supervised classification</li><li>Change detection</li></ul>
 <p style="margin-top:1rem"><a class="btn btn-outline" data-wa="Hello GISpatial Stratic, I am interested in the course: Remote Sensing with Satellite Data" href="#">Ask about this course</a></p></article><article class="card course"><h3>Google Earth Engine (JavaScript)</h3><div class="meta"><span class="badge">Intermediate</span><span class="chip">3 weeks · online</span></div><p>Cloud-based analysis of large satellite archives with the Earth Engine Code Editor.</p><ul><li>JavaScript basics for GEE</li><li>Image collections & filtering</li><li>Time-series charts</li><li>Exporting results</li></ul>
 <p style="margin-top:1rem"><a class="btn btn-outline" data-wa="Hello GISpatial Stratic, I am interested in the course: Google Earth Engine (JavaScript)" href="#">Ask about this course</a></p></article><article class="card course"><h3>Spatial Analysis Projects</h3><div class="meta"><span class="badge">Advanced</span><span class="chip">1-to-1 · flexible</span></div><p>Build a portfolio project: suitability, hydrology, accessibility or urban heat analysis.</p><ul><li>Project design</li><li>Multi-criteria analysis</li><li>Terrain & hydrology tools</li><li>Portfolio-ready map layouts</li></ul>
 <p style="margin-top:1rem"><a class="btn btn-outline" data-wa="Hello GISpatial Stratic, I am interested in the course: Spatial Analysis Projects" href="#">Ask about this course</a></p></article></div></div></section>
-<section class="alt"><div class="container grid g2" style="align-items:center">
+<section class="alt" id="projections"><div class="container">
+  <div class="section-head center"><span class="eyebrow">Mini lesson · try it</span><h2>Why do maps lie? Play with projections</h2>
+  <p class="lead">You can't flatten a sphere without distortion. Every yellow circle below covers the <b>same area on Earth</b>. Switch projection and watch how they stretch and grow, then drag the map to rotate it.</p></div>
+  <div class="proj-lab" id="proj-lab">
+    <div class="proj-canvas"><canvas aria-label="World map in the selected map projection with Tissot's indicatrix circles"></canvas></div>
+    <div>
+      <div class="proj-btns" role="group" aria-label="Map projection">
+        <button data-proj="mercator">Mercator</button><button data-proj="equalearth">Equal Earth</button><button data-proj="natural">Natural Earth</button><button data-proj="ortho">Orthographic</button><button data-proj="azeq">Azimuthal Equidistant</button><button data-proj="conic">Lambert Conic</button>
+      </div>
+      <div class="proj-info"></div>
+      <p style="font-size:.88rem;color:var(--muted)"><span class="legend-dot"></span>Tissot's indicatrix: identical circles placed every 30° on the globe.</p>
+      <p style="margin-top:1rem"><a class="btn btn-outline" data-wa="Hello GISpatial Stratic, I would like to learn about map projections and GIS" href="#">Learn this in a live lesson</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="container grid g2" style="align-items:center">
   <div><span class="eyebrow">How lessons work</span><h2>Live, practical and in your language</h2>
   <p>Sessions are held online (Zoom / Google Meet) in English or Urdu. Every session uses real data, and you finish each course with maps you can add to your CV and portfolio.</p></div>
   <div class="card"><h3>Included</h3><ul><li>Live sessions + recordings</li><li>Practice datasets</li><li>Assignments with feedback</li><li>Certificate of completion</li><li>Career tips for GIS jobs</li></ul></div>
@@ -63,7 +80,7 @@
 <footer class="site-footer">
   <div class="container foot-grid">
     <div>
-      <a class="foot-logo" href="index.html"><img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="640" height="346"><img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="256" height="416"></a>
+      <a class="foot-logo" href="index.html"><img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200"><img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200"></a>
       <p style="margin-top:.8rem;max-width:360px">GIS mapping, spatial analysis, remote sensing and GIS training for students, researchers and businesses worldwide.</p>
     </div>
     <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="learn-gis.html">Learn GIS</a></li><li><a href="contact.html">Contact</a></li></ul></div>
@@ -77,6 +94,9 @@
 </footer>
 <div class="lightbox" role="dialog" aria-label="Map preview" aria-modal="true"><button class="lb-close" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button><img src="" alt=""><button class="lb-next" aria-label="Next">›</button><a class="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a></div>
 <a class="wa-float" data-wa href="#" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg><span>Chat on WhatsApp</span></a>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/topojson-client.min.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/gis.js"></script>
 </body>
 </html>

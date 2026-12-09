@@ -14,6 +14,24 @@ Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`,
 | "Why GISpatial Stratic" box | `logo-stacked.png` |
 | Link preview (WhatsApp/Facebook share) | `assets/img/og-image.jpg` |
 
+## Interactive GIS features
+| Page | Feature |
+|---|---|
+| All pages | Animated topographic contour lines in the header (they bulge where the mouse is), scroll animations, progress bar |
+| Home | Rotating 3D globe with a Sentinel-2 style satellite orbit and project pins; **Explore the project globe** opens a full-screen globe |
+| Home | **GIS playground** map: satellite/streets/topo/dark basemaps, buffer and distance tools, live lat/lon + UTM coordinates |
+| Services | "Every map is a stack of layers" 3D layer demo |
+| Portfolio | Interactive map of project locations |
+| Learn GIS | Map projection lab (Mercator, Equal Earth, Orthographic…) with Tissot's circles |
+| Contact | Location map of Salzburg |
+
+**Add a place to the globe and maps:** open `assets/js/gis.js` and add an entry to the
+`GIS_PLACES` list at the top (name, latitude, longitude, short text).
+
+The libraries (d3, topojson, Leaflet) and the world outline data are stored in `assets/vendor/`,
+so the site does not depend on outside script servers. Only the map backgrounds (tiles) load
+from OpenStreetMap, CARTO, Esri and OpenTopoMap, which is why an internet connection is needed for them.
+
 ## Add a new project map
 1. Save two copies of the map in `assets/img/projects/`:
    `my-map.jpg` (about 2000 px wide) and `my-map-thumb.jpg` (about 900 px wide).
@@ -40,7 +58,7 @@ in all `.html` files, `sitemap.xml` and `robots.txt` (Find & Replace).
 4. Put the website link in your Instagram bio, WhatsApp Business profile, LinkedIn etc.
 
 ## Contact details
-WhatsApp, email and Instagram are set once at the top of `assets/js/main.js`.
+WhatsApp, email and Instagram are set once in `CONTACT` at the top of `assets/js/main.js`.
 WhatsApp buttons use the official link https://wa.me/491623360433 — it opens the
 WhatsApp app on phones and WhatsApp Web/Desktop on computers, with a message pre-filled.
 
