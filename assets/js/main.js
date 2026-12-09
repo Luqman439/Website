@@ -56,7 +56,7 @@ const CONTACT = {
       if (t.classList.contains("img-missing")) return;
       t.classList.add("img-missing");
       const title = (img.alt || "").split(" – GIS map")[0];
-      t.insertAdjacentHTML("beforeend", `<div class="ph">${phSVG}<span>🗺️<br>${title}<br><small style="opacity:.6">map image coming soon</small></span></div>`);
+      t.insertAdjacentHTML("beforeend", `<div class="ph">${phSVG}<span>${title}<br><small style="opacity:.6">map image coming soon</small></span></div>`);
     });
   });
 

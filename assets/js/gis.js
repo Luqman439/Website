@@ -10,11 +10,11 @@ const GIS_PLACES = [
   { id: "salzburg", name: "Salzburg, Austria", sub: "Home base · Z_GIS, University of Salzburg", lon: 13.045, lat: 47.81,
     text: "Applied Geoinformatics studies at the Department of Geoinformatics (Z_GIS) – and the base for online work with clients worldwide.", link: "index.html#about" },
   { id: "maxglan", name: "FTTH Network – Maxglan", sub: "47.80°N 13.01°E · Telecom planning", lon: 13.012, lat: 47.796,
-    text: "GPON 1:32 fibre concept: 276 buildings, 1,091 homes passed, 39 splitter cabinets, 13.35 km of street trench.", link: "portfolio.html" },
+    text: "FTTH fibre-to-the-home concept plan: splitter placement, feeder and drop cable routing along the street network.", link: "portfolio.html" },
   { id: "potohar", name: "Rainwater Harvesting – Potohar", sub: "33.2°N 72.9°E · AHP suitability", lon: 72.9, lat: 33.2,
-    text: "AHP weighted overlay of runoff, slope, soil and land cover across ~22,900 km² – 18.5% rated high or very high suitability.", link: "portfolio.html" },
+    text: "Multi-criteria (AHP) site suitability analysis combining runoff, slope, soil texture and land cover to find the best rainwater harvesting zones.", link: "portfolio.html" },
   { id: "sdg2", name: "Zero Hunger – SDG 2", sub: "Global map · Sub-Saharan Africa focus", lon: 20, lat: 2,
-    text: "World choropleth of undernourishment (SDG 2.1.1, 2024) with charts of change since 2015.", link: "portfolio.html" }
+    text: "Thematic world map of undernourishment (SDG indicator 2.1.1) with charts showing progress over time.", link: "portfolio.html" }
 ];
 
 (function () {
@@ -47,7 +47,7 @@ const GIS_PLACES = [
   class Globe {
     constructor(canvas, opt = {}) {
       this.cv = canvas; this.ctx = canvas.getContext("2d");
-      this.opt = Object.assign({ zoomable: false, autoRotate: true, satellite: true, arcs: [], onMove: null, onPick: null }, opt);
+      this.opt = Object.assign({ zoomable: false, autoRotate: true, satellite: true, dots: false, arcs: [], onMove: null, onPick: null }, opt);
       this.rot = [-25, -25, 0];
       this.zoom = 1; this.vel = 0; this.dragging = false;
       this.world = null; this.visible = true; this.t = 0;
@@ -60,7 +60,7 @@ const GIS_PLACES = [
       new ResizeObserver(() => this.resize()).observe(canvas);
       new IntersectionObserver((e) => (this.visible = e[0].isIntersecting)).observe(canvas);
       this.bind();
-      loadWorld().then((w) => (this.world = w));
+      loadWorld().then((w) => { this.world = w; if (w && this.opt.dots) this.dots = this.buildDots(w.land); });
       this.last = performance.now();
       requestAnimationFrame((t) => this.frame(t));
     }
@@ -123,6 +123,32 @@ const GIS_PLACES = [
       this.flight = { from, to, z0: this.zoom, z1: zoom || this.zoom, t0: performance.now(), dur: RM ? 1 : 1600 };
       this.vel = 0;
     }
+    buildDots(land) {
+      // sample the land mask on an equal-spacing grid → dotted world
+      const W = 720, H = 360, oc = document.createElement("canvas"); oc.width = W; oc.height = H;
+      const x = oc.getContext("2d"), pr = d3.geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, H / 2]);
+      x.beginPath(); d3.geoPath(pr, x)(land); x.fill();
+      const data = x.getImageData(0, 0, W, H).data, out = [], step = 1.35;
+      for (let lat = -78; lat <= 83; lat += step) {
+        const n = Math.max(1, Math.round(360 * Math.cos(lat * Math.PI / 180) / step));
+        for (let i = 0; i < n; i++) {
+          const lon = -180 + i * 360 / n, px = Math.floor((lon + 180) / 360 * (W - 1)), py = Math.floor((90 - lat) / 180 * (H - 1));
+          if (data[(py * W + px) * 4 + 3] > 120) { const f = lat * Math.PI / 180; out.push([lon * Math.PI / 180, Math.cos(f), Math.sin(f)]); }
+        }
+      }
+      return out;
+    }
+    drawDots(c, R, cx, cy) {
+      const l0 = this.rot[0] * Math.PI / 180, p0 = -this.rot[1] * Math.PI / 180, sp = Math.sin(p0), cp = Math.cos(p0);
+      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], sz = Math.max(1.3, R * 0.0105);
+      for (const d of this.dots) {
+        const lam = d[0] + l0, cl = Math.cos(lam), z = sp * d[2] + cp * d[1] * cl;
+        if (z <= 0.02) continue;
+        const X = cx + R * d[1] * Math.sin(lam), Y = cy - R * (cp * d[2] - sp * d[1] * cl), s = sz * (0.55 + 0.45 * z);
+        paths[Math.min(3, (z * 4) | 0)].rect(X - s / 2, Y - s / 2, s, s);
+      }
+      ["rgba(45,212,191,.28)", "rgba(45,212,191,.5)", "rgba(80,225,205,.75)", "rgba(150,240,225,.95)"].forEach((col, i) => { c.fillStyle = col; c.fill(paths[i]); });
+    }
     satPos(t) {
       // sun-synchronous style orbit (inclination 98°) – like Sentinel-2
       const inc = 98 * Math.PI / 180, u = t * 0.55, raan = -t * 0.035;
@@ -160,12 +186,14 @@ const GIS_PLACES = [
       const oc = c.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
       oc.addColorStop(0, "#1b5566"); oc.addColorStop(.6, "#0f3240"); oc.addColorStop(1, "#081c25");
       c.fillStyle = oc; c.beginPath(); this.path({ type: "Sphere" }); c.fill();
+      if (this.dots) { c.strokeStyle = "rgba(45,212,191,.35)"; c.lineWidth = 1; c.stroke(); }
 
       // graticule
       c.beginPath(); this.path(this.grat); c.strokeStyle = "rgba(160,220,215,.12)"; c.lineWidth = .7; c.stroke();
 
-      // land + borders
-      if (this.world) {
+      // land + borders (or dotted land for the hero globe)
+      if (this.dots) this.drawDots(c, R, cx, cy);
+      else if (this.world && !this.opt.dots) {
         const lg = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
         lg.addColorStop(0, "#3fe0c6"); lg.addColorStop(1, "#16806f");
         c.beginPath(); this.path(this.world.land); c.fillStyle = lg; c.globalAlpha = .9; c.fill(); c.globalAlpha = 1;
@@ -241,7 +269,7 @@ const GIS_PLACES = [
   if (heroCanvas && hasD3) {
     const hud = $("#globe-hud");
     heroGlobe = new Globe(heroCanvas, {
-      arcs: [["salzburg", "potohar"]],
+      arcs: [["salzburg", "potohar"]], dots: true,
       onMove: (p) => { if (hud) hud.innerHTML = p ? `LAT <b>${fmtLat(p[1])}</b><br>LON <b>${fmtLon(p[0])}</b>` : "DRAG TO ROTATE<br>CLICK A ◉ PROJECT"; },
       onPick: (m) => openGlobe(m.id)
     });
@@ -265,7 +293,7 @@ const GIS_PLACES = [
       <div class="gm-stage">
         <div class="globe-wrap"><canvas aria-label="3D globe – drag to rotate, scroll to zoom"></canvas>
           <div class="hud tl" id="gm-hud">DRAG · SCROLL TO ZOOM</div></div>
-        <div class="gm-tools"><button data-t="rotate" class="on">⟳ Auto-rotate</button><button data-t="sat" class="on">🛰 Satellite</button><button data-t="labels">🏷 Labels</button><button data-t="home">⌂ Reset</button></div>
+        <div class="gm-tools"><button data-t="rotate" class="on">Auto-rotate</button><button data-t="sat" class="on">Satellite orbit</button><button data-t="labels">Labels</button><button data-t="home">Reset view</button></div>
       </div>
       <aside class="gm-side">
         <span class="eyebrow">Project explorer</span>
@@ -402,7 +430,7 @@ const GIS_PLACES = [
       const ll = e.latlng;
       if (tool === "inspect") {
         const u = toUTM(ll.lat, ll.lng);
-        L.popup().setLatLng(ll).setContent(`<b>📍 Point</b><br>${fmtLat(ll.lat)}, ${fmtLon(ll.lng)}<br>UTM ${u.zone}: ${u.E} E, ${u.N} N`).openOn(map);
+        L.popup().setLatLng(ll).setContent(`<b>Point</b><br>${fmtLat(ll.lat)}, ${fmtLon(ll.lng)}<br>UTM ${u.zone}: ${u.E} E, ${u.N} N`).openOn(map);
       } else if (tool === "buffer") {
         L.circleMarker(ll, { radius: 4, color: "#fff", fillColor: "#f5b342", fillOpacity: 1, weight: 2 }).addTo(drawn);
         const circle = L.circle(ll, { radius: 0, color: "#2dd4bf", weight: 2, fillColor: "#2dd4bf", fillOpacity: .18 }).addTo(drawn);

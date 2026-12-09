@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D GIS Maps & Live Satellite Data – Interactive Terrain, Earthquakes, NDVI | GISpatial Stratic</title>
+<meta name="description" content="Interactive 3D GIS maps: 3D terrain with satellite imagery, 3D city buildings, a live USGS earthquake globe and NASA remote sensing layers (NDVI, land surface temperature, night lights). Click any point for real elevation and weather data.">
+<meta name="keywords" content="3D GIS map, 3D terrain map, live earthquake map, NDVI map, satellite imagery viewer, remote sensing data, NASA GIBS, digital elevation model, 3D buildings map, interactive web map">
+<link rel="canonical" href="https://luqman439.github.io/Website/maps.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D GIS Maps & Live Satellite Data – Interactive Terrain, Earthquakes, NDVI | GISpatial Stratic">
+<meta property="og:description" content="Interactive 3D GIS maps: 3D terrain with satellite imagery, 3D city buildings, a live USGS earthquake globe and NASA remote sensing layers (NDVI, land surface temperature, night lights). Click any point for real elevation and weather data.">
+<meta property="og:image" content="https://luqman439.github.io/Website/assets/img/og-image.jpg">
+<meta property="og:url" content="https://luqman439.github.io/Website/maps.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="GISpatial Stratic">
+<meta property="og:locale" content="en_US">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="GISpatial Stratic">
+<link rel="icon" href="assets/img/logo/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/logo/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/img/logo/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0d1b24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://luqman439.github.io/Website/"}, {"@type": "ListItem", "position": 2, "name": "3D Maps", "item": "https://luqman439.github.io/Website/maps.html"}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav" aria-label="Main">
+    <a class="brand" href="index.html" aria-label="GISpatial Stratic – home">
+      <img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200">
+      <img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200">
+      <span class="brand-text">GISpatial Stratic<small>GIS · REMOTE SENSING</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <ul class="menu"><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="maps.html" class="active">3D Maps</a></li><li><a href="learn-gis.html">Learn GIS</a></li><li><a href="contact.html">Contact</a></li><li><a class="btn btn-primary" data-wa href="#">Get a quote</a></li></ul>
+  </nav>
+</header>
+<main>
+
+<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / 3D Maps</nav><span class="eyebrow">3D maps · live Earth data</span><h1>Interactive 3D GIS maps and live satellite data</h1>
+<p class="lead" style="margin-top:.8rem">Explore real terrain, cities, earthquakes and Earth observation imagery in 3D. Every map uses real, open data from NASA, USGS, Esri and OpenStreetMap. Click anywhere to see live information for that location.</p>
+<div class="btn-row"><a class="btn btn-globe" href="#terrain">3D terrain</a><a class="btn btn-ghost" href="#city">3D city</a><a class="btn btn-ghost" href="#quakes">Live earthquakes</a><a class="btn btn-ghost" href="#satellite">Satellite data</a></div></div></section>
+
+<section id="terrain"><div class="container">
+  <div class="section-head"><span class="eyebrow">Digital elevation model + satellite imagery</span><h2>3D terrain explorer</h2>
+  <p class="lead">High-resolution satellite imagery draped over a global digital elevation model (SRTM / Copernicus). Tilt with right-click or two fingers. <b>Click a point</b> to get its elevation, slope and aspect calculated from the DEM, plus the current weather.</p></div>
+  <div class="map-panel tall">
+    <div class="map-toolbar l">
+      <div class="tb-group" role="group" aria-label="Places"><button data-place="salzburg" class="on">Salzburg</button><button data-place="glockner">Grossglockner</button><button data-place="hunza">Hunza</button><button data-place="potohar">Potohar</button><button data-place="everest">Everest</button><button data-place="grandcanyon">Grand Canyon</button></div>
+      <div class="tb-group" role="group" aria-label="Basemap"><button data-base3d="imagery" class="on">Satellite</button><button data-base3d="topo">Topographic</button></div>
+      <div class="tb-group"><label>Relief <input type="range" min="0.5" max="3" step="0.1" value="1.5" data-exag aria-label="Terrain exaggeration"><span class="exag-val">1.5×</span></label></div>
+    </div>
+    <div class="map3d" data-map3d="terrain" data-start="salzburg" aria-label="3D terrain map"></div>
+    <div class="map-title"></div>
+    <div class="map-readout">Loading 3D terrain…</div>
+  </div>
+</div></section>
+
+<section id="city" class="alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">OpenStreetMap · 3D buildings</span><h2>3D city model</h2>
+  <p class="lead">Buildings extruded from OpenStreetMap and coloured by height, from low houses (light) to high-rise towers (orange and red). <b>Click a building</b> to see its height and the place details.</p></div>
+  <div class="map-panel tall">
+    <div class="map-toolbar l"><div class="tb-group" role="group" aria-label="Cities"><button data-city="salzburg" class="on">Salzburg</button><button data-city="vienna">Vienna</button><button data-city="islamabad">Islamabad</button><button data-city="dubai">Dubai</button><button data-city="newyork">New York</button></div></div>
+    <div class="map3d" data-map3d="city" aria-label="3D city buildings map"></div>
+    <div class="map-title"></div>
+    <div class="map-legend"><b>Building height</b><br><i style="background:#d7e6e4"></i>under 15 m<br><i style="background:#2aa597"></i>15–40 m<br><i style="background:#f5b342"></i>40–100 m<br><i style="background:#e4572e"></i>over 100 m</div>
+    <div class="map-readout">Loading 3D city…</div>
+  </div>
+</div></section>
+
+<section id="quakes"><div class="container">
+  <div class="section-head"><span class="eyebrow">USGS · real-time feed</span><h2>Live earthquake globe</h2>
+  <p class="lead">Earthquakes reported by the U.S. Geological Survey, refreshed every time you open the page. Circle size shows magnitude and colour shows depth. <b>Click a quake</b> for its time, depth and the official USGS report.</p></div>
+  <div class="map-panel tall">
+    <div class="map-toolbar l"><div class="tb-group" role="group" aria-label="Time range"><button data-feed="day">Past 24 hours</button><button data-feed="week" class="on">Past 7 days (M2.5+)</button><button data-feed="month">Past 30 days (M4.5+)</button></div></div>
+    <div class="map3d" data-map3d="quakes" aria-label="3D globe of live earthquakes"></div>
+    <div class="map-legend"><b>Depth</b><br><i style="background:#ffd166"></i>0–35 km<br><i style="background:#f5b342"></i>35–70 km<br><i style="background:#ef6f3c"></i>70–300 km<br><i style="background:#c8324a"></i>over 300 km</div>
+    <div class="map-stats">Loading live data from USGS…</div>
+  </div>
+</div></section>
+
+<section id="satellite" class="alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">NASA Earth observation · remote sensing</span><h2>Satellite remote sensing viewer</h2>
+  <p class="lead">Switch between real remote sensing products used in GIS projects: daily true-colour imagery, vegetation index (NDVI), land surface temperature and night lights. <b>Click any point</b> for its location, elevation and current weather.</p></div>
+  <div class="rs-layout">
+    <div class="map-panel tall">
+      <div class="map3d" data-map3d="satellite" aria-label="Satellite remote sensing data viewer on a 3D globe"></div>
+      <div class="map-readout">Loading satellite data…</div>
+    </div>
+    <aside class="rs-side">
+      <div><h4>Data layer</h4>
+        <div class="rs-layers" role="group" aria-label="Remote sensing layer"><button data-rs="truecolor" class="on">True colour (daily)</button><button data-rs="ndvi">Vegetation – NDVI</button><button data-rs="lst">Land surface temperature</button><button data-rs="night">Night lights</button><button data-rs="hires">High-resolution imagery</button></div></div>
+      <label class="rs-date">Image date <input type="date" data-date></label>
+      <label>Layer opacity <input type="range" min="0" max="1" step="0.05" value="1" data-opacity></label>
+      <div class="rs-info"></div>
+      <div><h4>Go to</h4><div class="region-btns" role="group" aria-label="Regions">
+        <button data-region data-c="73.0,31.0" data-z="4.6">Pakistan</button><button data-region data-c="13.3,47.6" data-z="5.5">Austria</button><button data-region data-c="31.2,30.0" data-z="5">Nile Delta</button><button data-region data-c="-60,-5" data-z="3.6">Amazon</button><button data-region data-c="20,5" data-z="2.6">Africa</button><button data-region data-c="10,30" data-z="1.4">Whole Earth</button></div></div>
+    </aside>
+  </div>
+</div></section>
+
+<section><div class="container">
+  <div class="section-head center"><span class="eyebrow">Open data</span><h2>Data sources behind these maps</h2>
+  <p class="lead">Professional GIS work starts with reliable data. These maps use free, authoritative sources, the same ones used in client projects and courses.</p></div>
+  <div class="grid g3">
+    <a class="card src-card" href="https://earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs" target="_blank" rel="noopener"><small>NASA GIBS</small><h3>Global satellite imagery</h3><p>VIIRS and MODIS imagery: true colour, NDVI, land surface temperature and Black Marble night lights.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener"><small>USGS</small><h3>Earthquake Hazards Program</h3><p>Real-time earthquake locations, magnitudes and depths from the global seismic network.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener"><small>AWS OPEN DATA</small><h3>Terrain tiles (DEM)</h3><p>Global elevation model combining SRTM, GMTED and other DEMs, used for the 3D terrain.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://www.openstreetmap.org/" target="_blank" rel="noopener"><small>OPENSTREETMAP</small><h3>Buildings &amp; streets</h3><p>Community-mapped building footprints and heights, used for the 3D city model.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://open-meteo.com/" target="_blank" rel="noopener"><small>OPEN-METEO</small><h3>Weather &amp; elevation API</h3><p>Current weather and Copernicus DEM elevation for any point you click.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://www.esri.com/en-us/arcgis/products/arcgis-living-atlas" target="_blank" rel="noopener"><small>ESRI</small><h3>World Imagery</h3><p>Sub-metre satellite and aerial imagery basemap from the ArcGIS Living Atlas.</p><span class="go">Learn more ↗</span></a>
+  </div>
+</div></section>
+
+<section><div class="container"><div class="cta">
+  <div><h2>Need maps like these for your project?</h2><p>Interactive web maps, 3D terrain visualisations and remote sensing analysis, built for your study area and data.</p></div>
+  <div><div class="btn-row">
+  <a class="btn btn-wa" data-wa="Hello GISpatial Stratic, I am interested in an interactive / 3D map for my project." href="#">WhatsApp</a>
+  <a class="btn btn-ghost" data-email href="#">Email</a>
+  <a class="btn btn-ghost" href="contact.html">Request a quote</a>
+</div></div>
+</div></div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="container foot-grid">
+    <div>
+      <a class="foot-logo" href="index.html"><img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200"><img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200"></a>
+      <p style="margin-top:.8rem;max-width:360px">GIS mapping, spatial analysis, remote sensing and GIS training for students, researchers and businesses worldwide.</p>
+    </div>
+    <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="maps.html">3D Maps</a></li><li><a href="learn-gis.html">Learn GIS</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><h4>Contact</h4><ul>
+      <li>WhatsApp: <a data-wa href="#"><span data-text="wa">+49 162 33 604 33</span></a></li>
+      <li>Email: <a data-email href="#"><span data-text="email">gispatialstratic@gmail.com</span></a></li>
+      <li>Instagram: <a data-ig href="#"><span data-text="ig">@gispatialstratic</span></a></li>
+    </ul></div>
+  </div>
+  <p class="copy">© <span data-year>2026</span> GISpatial Stratic. All rights reserved.</p>
+</footer>
+<div class="lightbox" role="dialog" aria-label="Map preview" aria-modal="true"><button class="lb-close" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button><img src="" alt=""><button class="lb-next" aria-label="Next">›</button><a class="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a></div>
+<a class="wa-float" data-wa href="#" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg><span>Chat on WhatsApp</span></a>
+<script src="assets/vendor/maplibre/maplibre-gl.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/maps3d.js"></script>
+</body>
+</html>

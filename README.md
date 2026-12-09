@@ -19,7 +19,8 @@ Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`,
 |---|---|
 | All pages | Animated topographic contour lines in the header (they bulge where the mouse is), scroll animations, progress bar |
 | Home | Rotating 3D globe with a Sentinel-2 style satellite orbit and project pins; **Explore the project globe** opens a full-screen globe |
-| Home | **GIS playground** map: satellite/streets/topo/dark basemaps, buffer and distance tools, live lat/lon + UTM coordinates |
+| Home | Live 3D terrain map (click for elevation, slope, aspect, weather) and links to the 3D Maps page |
+| 3D Maps (`maps.html`) | 3D terrain explorer, 3D city buildings (OpenStreetMap), live USGS earthquake globe, NASA satellite viewer (true colour, NDVI, land surface temperature, night lights) |
 | Services | "Every map is a stack of layers" 3D layer demo |
 | Portfolio | Interactive map of project locations |
 | Learn GIS | Map projection lab (Mercator, Equal Earth, Orthographic…) with Tissot's circles |
@@ -28,9 +29,17 @@ Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`,
 **Add a place to the globe and maps:** open `assets/js/gis.js` and add an entry to the
 `GIS_PLACES` list at the top (name, latitude, longitude, short text).
 
-The libraries (d3, topojson, Leaflet) and the world outline data are stored in `assets/vendor/`,
-so the site does not depend on outside script servers. Only the map backgrounds (tiles) load
-from OpenStreetMap, CARTO, Esri and OpenTopoMap, which is why an internet connection is needed for them.
+The libraries (d3, topojson, Leaflet, MapLibre GL) and the world outline data are stored in `assets/vendor/`,
+so the site does not depend on outside script servers. Map data loads live from free public services:
+Esri World Imagery, OpenStreetMap / OpenFreeMap, CARTO, OpenTopoMap, AWS Terrain Tiles, NASA GIBS,
+USGS earthquake feeds, Open-Meteo (weather & elevation) and Nominatim (place names).
+3D place lists are at the top of each map section in `assets/js/maps3d.js`.
+
+## SEO
+- Website address used in canonical links, sitemap and structured data: `https://luqman439.github.io/Website/`.
+  If you move to your own domain, Find & Replace that address in all `.html` files, `sitemap.xml` and `robots.txt`.
+- Structured data (schema.org): ProfessionalService + WebSite (home), FAQPage + service catalogue (services),
+  breadcrumbs on every inner page.
 
 ## Add a new project map
 1. Save two copies of the map in `assets/img/projects/`:
@@ -40,6 +49,10 @@ from OpenStreetMap, CARTO, Esri and OpenTopoMap, which is why an internet connec
    For several images in one project, list them in `data-gallery` separated by `|`.
 
 ## Publish free on GitHub Pages
+**This repository:** Settings → Pages → Source "Deploy from a branch", Branch `main` / root → Save.
+The site will be at https://luqman439.github.io/Website/
+
+Or, for a new account:
 1. Create a free account at github.com with the username **gispatialstratic**
    (your site will then be `https://gispatialstratic.github.io`).
 2. Create a new **public** repository named exactly **gispatialstratic.github.io**.
