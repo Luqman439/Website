@@ -1,0 +1,49 @@
+# GISpatial Stratic – Website
+
+Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`, `contact.html`
+
+## Logos used
+| Where | File |
+|---|---|
+| Browser tab icon (favicon) | `assets/img/logo/favicon.ico`, `favicon-16/32.png` |
+| iPhone / Android home-screen icon | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` |
+| Header – laptop & tablet | `logo-horizontal.png` (landscape logo) |
+| Header – mobile phone | `logo-icon.png` + name in text |
+| Footer (dark) – laptop & tablet | `logo-horizontal-dark.png` |
+| Footer (dark) – mobile phone | `logo-icon-dark.png` |
+| "Why GISpatial Stratic" box | `logo-stacked.png` |
+| Link preview (WhatsApp/Facebook share) | `assets/img/og-image.jpg` |
+
+## Add a new project map
+1. Save two copies of the map in `assets/img/projects/`:
+   `my-map.jpg` (about 2000 px wide) and `my-map-thumb.jpg` (about 900 px wide).
+2. Open `portfolio.html`, copy one `<article class="map-card" ...> ... </article>` block,
+   paste it, and change the image names, title, description and bullet points.
+   For several images in one project, list them in `data-gallery` separated by `|`.
+
+## Publish free on GitHub Pages
+1. Create a free account at github.com with the username **gispatialstratic**
+   (your site will then be `https://gispatialstratic.github.io`).
+2. Create a new **public** repository named exactly **gispatialstratic.github.io**.
+3. Click **Add file → Upload files**, drag in ALL files and folders from this zip
+   (index.html must be at the top level, not inside another folder), then **Commit**.
+4. **Settings → Pages**: Source = "Deploy from a branch", Branch = `main` / root → Save.
+5. Wait 1–3 minutes and open https://gispatialstratic.github.io
+
+If you use a different username, replace `https://gispatialstratic.github.io`
+in all `.html` files, `sitemap.xml` and `robots.txt` (Find & Replace).
+
+## Get it on Google (free)
+1. https://search.google.com/search-console → Add property → URL prefix → your site URL.
+2. Verify with the HTML tag method (paste the meta tag into the `<head>` of index.html).
+3. Sitemaps → submit `sitemap.xml`.
+4. Put the website link in your Instagram bio, WhatsApp Business profile, LinkedIn etc.
+
+## Contact details
+WhatsApp, email and Instagram are set once at the top of `assets/js/main.js`.
+WhatsApp buttons use the official link https://wa.me/491623360433 — it opens the
+WhatsApp app on phones and WhatsApp Web/Desktop on computers, with a message pre-filled.
+
+## Check before publishing
+Course durations, the certificate, and "reply within 24 hours" are example text —
+edit them in the HTML so they match what you really offer.

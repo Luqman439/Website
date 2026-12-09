@@ -1,0 +1,20 @@
+{
+ "name": "GISpatial Stratic",
+ "short_name": "GISpatial",
+ "icons": [
+  {
+   "src": "assets/img/logo/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/img/logo/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "theme_color": "#0d1b24",
+ "background_color": "#ffffff",
+ "display": "standalone",
+ "start_url": "./"
+}
