@@ -31,8 +31,16 @@ Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`,
 
 The libraries (d3, topojson, Leaflet, MapLibre GL) and the world outline data are stored in `assets/vendor/`,
 so the site does not depend on outside script servers. Map data loads live from free public services:
-Esri World Imagery, OpenStreetMap / OpenFreeMap, CARTO, OpenTopoMap, AWS Terrain Tiles, NASA GIBS,
-USGS earthquake feeds, Open-Meteo (weather & elevation) and Nominatim (place names).
+EOX Sentinel-2 cloudless (satellite basemap, CC-BY 4.0), OpenFreeMap (OpenStreetMap), CARTO, OpenTopoMap,
+AWS Terrain Tiles, NASA GIBS, USGS earthquake feeds, Open-Meteo (weather & elevation) and Nominatim (place names).
+None of them needs an API key or account.
+
+The home-page globe, the project globe and the projection lab use NASA's Blue Marble image
+(`assets/img/earth/blue-marble-2048.jpg`, public domain), stored in the site itself.
+
+**Look & feel:** colours come from the logo (set at the top of `assets/css/style.css`). In headings every
+"O" is drawn as a small logo globe and a word-initial "C" gets a satellite orbit (done by `assets/js/main.js`;
+the real letters stay in the page for Google). To switch this off for one heading, add `data-noglyph` to it.
 3D place lists are at the top of each map section in `assets/js/maps3d.js`.
 
 ## SEO

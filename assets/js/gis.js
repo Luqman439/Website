@@ -41,6 +41,25 @@ const GIS_PLACES = [
     return worldPromise;
   }
 
+  /* ---------- real Earth imagery: NASA Blue Marble (public domain) ---------- */
+  let texPromise = null;
+  function loadTexture() {
+    if (!texPromise) {
+      texPromise = new Promise((res) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+          try { res({ w: c.width, h: c.height, px: new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer) }); } catch (e) { res(null); }
+        };
+        img.onerror = () => res(null);
+        img.src = "assets/img/earth/blue-marble-2048.jpg";
+      });
+    }
+    return texPromise;
+  }
+  window.GIS_TEXTURE = loadTexture;
+
   /* =========================================================
      3D GLOBE (canvas + d3 orthographic projection)
      ========================================================= */
@@ -61,6 +80,8 @@ const GIS_PLACES = [
       new IntersectionObserver((e) => (this.visible = e[0].isIntersecting)).observe(canvas);
       this.bind();
       loadWorld().then((w) => { this.world = w; if (w && this.opt.dots) this.dots = this.buildDots(w.land); });
+      if (this.opt.texture) loadTexture().then((t) => (this.tex = t));
+      this.texCv = document.createElement("canvas"); this.texKey = "";
       this.last = performance.now();
       requestAnimationFrame((t) => this.frame(t));
     }
@@ -72,6 +93,46 @@ const GIS_PLACES = [
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     radius() { return this.size * 0.42 * this.zoom; }
+    // Build a lookup (screen pixel → texture pixel) for the current tilt & zoom.
+    // Spinning east-west then only shifts the texture column, so every frame is cheap.
+    buildLookup(R) {
+      const T = this.tex, cap = 760, k = Math.min(1, cap / Math.max(this.w, this.h));
+      const iw = Math.max(2, Math.round(this.w * k)), ih = Math.max(2, Math.round(this.h * k)), r = R * k;
+      const key = [iw, ih, Math.round(r * 10), this.rot[1].toFixed(2)].join("|");
+      if (key === this.texKey) return;
+      this.texKey = key; this.texCv.width = iw; this.texCv.height = ih;
+      this.texImg = this.texCv.getContext("2d").createImageData(iw, ih);
+      this.out = new Uint32Array(this.texImg.data.buffer);
+      const N = iw * ih, bu = new Int32Array(N), row = new Int32Array(N).fill(-1);
+      const p0 = -this.rot[1] * Math.PI / 180, sp = Math.sin(p0), cp = Math.cos(p0), cx = iw / 2, cy = ih / 2;
+      for (let j = 0; j < ih; j++) {
+        const y = (cy - j - 0.5) / r; if (Math.abs(y) > 1) continue;
+        for (let i = 0; i < iw; i++) {
+          const x = (i + 0.5 - cx) / r, q = x * x + y * y; if (q > 1) continue;
+          const z = Math.sqrt(1 - q);
+          const lat = Math.asin(Math.max(-1, Math.min(1, y * cp + z * sp)));
+          const dl = Math.atan2(x, z * cp - y * sp);
+          const n = j * iw + i;
+          bu[n] = Math.floor(((dl / (2 * Math.PI)) + 1) * T.w) % T.w;
+          row[n] = Math.min(T.h - 1, Math.floor((0.5 - lat / Math.PI) * T.h)) * T.w;
+        }
+      }
+      this.bu = bu; this.row = row; this.texK = k;
+    }
+    drawTexture(c, R) {
+      const T = this.tex; this.buildLookup(R);
+      const off = Math.floor(((((-this.rot[0] + 180) % 360) + 360) % 360) / 360 * T.w);
+      const bu = this.bu, row = this.row, out = this.out, px = T.px, W = T.w;
+      for (let n = 0, N = out.length; n < N; n++) {
+        const r = row[n];
+        if (r < 0) { out[n] = 0; continue; }
+        let u = bu[n] + off; if (u >= W) u -= W;
+        out[n] = px[r + u];
+      }
+      this.texCv.getContext("2d").putImageData(this.texImg, 0, 0);
+      c.imageSmoothingQuality = "high";
+      c.drawImage(this.texCv, 0, 0, this.w, this.h);
+    }
     bind() {
       const cv = this.cv;
       let start = null;
@@ -104,7 +165,7 @@ const GIS_PLACES = [
       cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
       cv.addEventListener("pointerleave", () => this.opt.onMove && this.opt.onMove(null));
       if (this.opt.zoomable) {
-        cv.addEventListener("wheel", (e) => { e.preventDefault(); this.zoom = Math.max(0.7, Math.min(4, this.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
+        cv.addEventListener("wheel", (e) => { e.preventDefault(); this.zoom = Math.max(0.7, Math.min(2.6, this.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
       }
     }
     hitMarker(x, y) {
@@ -178,8 +239,8 @@ const GIS_PLACES = [
       c.clearRect(0, 0, this.w, this.h);
 
       // atmosphere glow
-      const atm = c.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22);
-      atm.addColorStop(0, "rgba(45,212,191,.35)"); atm.addColorStop(1, "rgba(45,212,191,0)");
+      const atm = c.createRadialGradient(cx, cy, R * 0.94, cx, cy, R * 1.2);
+      atm.addColorStop(0, this.tex ? "rgba(76,179,234,.55)" : "rgba(45,212,191,.35)"); atm.addColorStop(1, "rgba(76,179,234,0)");
       c.fillStyle = atm; c.beginPath(); c.arc(cx, cy, R * 1.22, 0, 2 * Math.PI); c.fill();
 
       // ocean
@@ -188,11 +249,17 @@ const GIS_PLACES = [
       c.fillStyle = oc; c.beginPath(); this.path({ type: "Sphere" }); c.fill();
       if (this.dots) { c.strokeStyle = "rgba(45,212,191,.35)"; c.lineWidth = 1; c.stroke(); }
 
+      // real satellite imagery
+      if (this.tex) {
+        this.drawTexture(c, R);
+        if (this.world) { c.beginPath(); this.path(this.world.borders); c.strokeStyle = "rgba(255,255,255,.32)"; c.lineWidth = .6; c.stroke(); }
+      }
       // graticule
-      c.beginPath(); this.path(this.grat); c.strokeStyle = "rgba(160,220,215,.12)"; c.lineWidth = .7; c.stroke();
+      c.beginPath(); this.path(this.grat); c.strokeStyle = this.tex ? "rgba(255,255,255,.10)" : "rgba(160,220,215,.12)"; c.lineWidth = .7; c.stroke();
 
       // land + borders (or dotted land for the hero globe)
-      if (this.dots) this.drawDots(c, R, cx, cy);
+      if (this.tex) { /* imagery already drawn */ }
+      else if (this.dots) this.drawDots(c, R, cx, cy);
       else if (this.world && !this.opt.dots) {
         const lg = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
         lg.addColorStop(0, "#3fe0c6"); lg.addColorStop(1, "#16806f");
@@ -203,7 +270,7 @@ const GIS_PLACES = [
 
       // terminator-style shading on the rim (3D feel)
       const sh = c.createRadialGradient(cx - R * .3, cy - R * .35, R * .2, cx, cy, R * 1.02);
-      sh.addColorStop(0, "rgba(255,255,255,.10)"); sh.addColorStop(.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,10,15,.55)");
+      sh.addColorStop(0, "rgba(255,255,255,.16)"); sh.addColorStop(.62, "rgba(0,0,0,0)"); sh.addColorStop(1, this.tex ? "rgba(0,8,30,.62)" : "rgba(0,10,15,.55)");
       c.fillStyle = sh; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.fill();
 
       // arcs with travelling light
@@ -269,7 +336,7 @@ const GIS_PLACES = [
   if (heroCanvas && hasD3) {
     const hud = $("#globe-hud");
     heroGlobe = new Globe(heroCanvas, {
-      arcs: [["salzburg", "potohar"]], dots: true,
+      arcs: [["salzburg", "potohar"]], texture: true,
       onMove: (p) => { if (hud) hud.innerHTML = p ? `LAT <b>${fmtLat(p[1])}</b><br>LON <b>${fmtLon(p[0])}</b>` : "DRAG TO ROTATE<br>CLICK A ◉ PROJECT"; },
       onPick: (m) => openGlobe(m.id)
     });
@@ -305,7 +372,7 @@ const GIS_PLACES = [
     document.body.appendChild(modal);
     const hud = $("#gm-hud", modal);
     bigGlobe = new Globe($(".gm-stage canvas", modal), {
-      zoomable: true, arcs: [["salzburg", "potohar"], ["salzburg", "sdg2"]],
+      zoomable: true, texture: true, arcs: [["salzburg", "potohar"], ["salzburg", "sdg2"]],
       onMove: (p) => { hud.innerHTML = p ? `LAT <b>${fmtLat(p[1])}</b> · LON <b>${fmtLon(p[0])}</b>` : "DRAG · SCROLL TO ZOOM"; },
       onPick: (m) => select(m.id)
     });
@@ -358,8 +425,8 @@ const GIS_PLACES = [
   function basemaps() {
     return {
       dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, attribution: "© OpenStreetMap © CARTO" }),
-      streets: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }),
-      satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }),
+      streets: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors © CARTO" }),
+      satellite: L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", { maxNativeZoom: 14, maxZoom: 18, attribution: "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)" }),
       topo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)" })
     };
   }
@@ -489,43 +556,85 @@ const GIS_PLACES = [
       azeq: { make: () => d3.geoAzimuthalEquidistant(), name: "Azimuthal Equidistant", text: "<strong>Equidistant from the centre</strong> – distances and directions from the centre point are true. Used for radio and flight-range maps (and the UN emblem)." },
       conic: { make: () => d3.geoConicConformal().parallels([35, 65]), name: "Lambert Conformal Conic", text: "<strong>Conformal conic</strong> – great for mid-latitude regions such as Europe (e.g. ETRS89-LCC, EPSG:3034). Distortion grows away from the two standard parallels." }
     };
-    let key = "mercator", rot = [-10, 0], world = null, W = 0, H = 0;
+    let key = "mercator", rot = [-10, 0], world = null, tex = null, W = 0, H = 0;
     const tissot = [];
     for (let lat = -60; lat <= 60; lat += 30) for (let lon = -180; lon < 180; lon += 30) tissot.push(d3.geoCircle().center([lon, lat]).radius(4.5)());
     const grat = d3.geoGraticule10();
-    const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); };
-    function draw() {
-      if (!W) return;
-      const proj = P[key].make().rotate(key === "ortho" || key === "azeq" ? [rot[0], rot[1]] : [rot[0], 0]).precision(0.3);
+    const ras = document.createElement("canvas"), rctx = ras.getContext("2d");
+    let L = null; // lookup for the current projection: screen pixel -> Blue Marble pixel
+    function fit(proj) {
       if (key === "mercator") proj.scale(W / (2 * Math.PI) * 0.98).translate([W / 2, H / 2 + H * 0.02]);
       else if (key === "conic") proj.center([0, 50]).scale(W / 5.2).translate([W / 2, H * 0.62]);
       else proj.fitExtent([[10, 10], [W - 10, H - 10]], { type: "Sphere" });
+      return proj;
+    }
+    function startLookup() {
+      if (!tex || !W) return;
+      const k = Math.min(1.5, (devicePixelRatio || 1)), iw = Math.round(Math.min(1100, W * k)), ih = Math.round(iw * H / W);
+      ras.width = iw; ras.height = ih;
+      const img = rctx.createImageData(iw, ih);
+      L = { key, iw, ih, y: 0, proj: fit(P[key].make().rotate([0, 0]).precision(0.3)), bu: new Int32Array(iw * ih), row: new Int32Array(iw * ih).fill(-1), img, out: new Uint32Array(img.data.buffer) };
+    }
+    // reproject the imagery a few rows at a time so the page never freezes
+    function stepLookup(budget) {
+      if (!L || L.y >= L.ih) return false;
+      const t0 = performance.now(), sx = W / L.iw, sy = H / L.ih;
+      while (L.y < L.ih && performance.now() - t0 < budget) {
+        const j = L.y++;
+        for (let i = 0; i < L.iw; i++) {
+          const g = L.proj.invert([(i + 0.5) * sx, (j + 0.5) * sy]);
+          if (!g || !isFinite(g[0]) || !isFinite(g[1]) || Math.abs(g[1]) > 90 || Math.abs(g[0]) > 180.001) continue;
+          const n = j * L.iw + i;
+          L.bu[n] = Math.min(tex.w - 1, Math.floor((g[0] + 180) / 360 * tex.w));
+          L.row[n] = Math.min(tex.h - 1, Math.floor((90 - g[1]) / 180 * tex.h)) * tex.w;
+        }
+      }
+      return true;
+    }
+    const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); startLookup(); draw(); };
+    function draw() {
+      if (!W) return;
+      const proj = fit(P[key].make().rotate([rot[0], 0]).precision(0.3));
       const path = d3.geoPath(proj, c);
       c.clearRect(0, 0, W, H);
       c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
-      c.beginPath(); path({ type: "Sphere" }); c.fillStyle = "#0f3240"; c.fill();
-      c.beginPath(); path(grat); c.strokeStyle = "rgba(160,220,215,.18)"; c.lineWidth = .6; c.stroke();
-      if (world) { c.beginPath(); path(world.land); c.fillStyle = "#2bb5a1"; c.fill(); c.beginPath(); path(world.borders); c.strokeStyle = "rgba(8,28,37,.5)"; c.lineWidth = .5; c.stroke(); }
-      c.beginPath(); tissot.forEach((t) => path(t)); c.fillStyle = "rgba(245,179,66,.45)"; c.fill(); c.strokeStyle = "#f5b342"; c.lineWidth = 1; c.stroke();
-      c.beginPath(); path({ type: "Sphere" }); c.strokeStyle = "rgba(45,212,191,.6)"; c.lineWidth = 1.2; c.stroke();
+      c.beginPath(); path({ type: "Sphere" }); c.fillStyle = "#0d2a55"; c.fill();
+      if (L && L.key === key) {
+        // rotate east-west by shifting the texture column (lon = lon0 - rotation)
+        const off = Math.floor((((-rot[0] % 360) + 360) % 360) / 360 * tex.w), Wt = tex.w, px = tex.px, out = L.out, bu = L.bu, row = L.row;
+        for (let n = 0, N = out.length; n < N; n++) { const r = row[n]; if (r < 0) { out[n] = 0; continue; } let u = bu[n] + off; if (u >= Wt) u -= Wt; out[n] = px[r + u]; }
+        rctx.putImageData(L.img, 0, 0);
+        c.save(); c.beginPath(); path({ type: "Sphere" }); c.clip(); c.imageSmoothingQuality = "high"; c.drawImage(ras, 0, 0, W, H); c.restore();
+      } else if (world) { c.beginPath(); path(world.land); c.fillStyle = "#6f9a52"; c.fill(); }
+      c.beginPath(); path(grat); c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = .6; c.stroke();
+      if (world) { c.beginPath(); path(world.borders); c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = .5; c.stroke(); }
+      c.beginPath(); tissot.forEach((t) => path(t)); c.fillStyle = "rgba(244,164,35,.42)"; c.fill(); c.strokeStyle = "#f4a423"; c.lineWidth = 1.2; c.stroke();
+      c.beginPath(); path({ type: "Sphere" }); c.strokeStyle = "rgba(29,58,107,.55)"; c.lineWidth = 1.2; c.stroke();
       c.restore();
     }
     function setProj(k) {
       key = k; info.innerHTML = `<p><strong style="font-size:1.1rem">${P[k].name}</strong></p><p>${P[k].text}</p>`;
       $$("[data-proj]", lab).forEach((b) => b.classList.toggle("on", b.dataset.proj === k));
-      cv.animate([{ opacity: .2, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" });
-      draw();
+      cv.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+      startLookup(); stepLookup(40); draw();
     }
     $$("[data-proj]", lab).forEach((b) => b.addEventListener("click", () => setProj(b.dataset.proj)));
     let drag = null;
-    cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") return; drag = { x: e.clientX, y: e.clientY, r: rot.slice() }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener("pointermove", (e) => { if (!drag) return; rot = [drag.r[0] + (e.clientX - drag.x) * 0.4, Math.max(-80, Math.min(80, drag.r[1] - (e.clientY - drag.y) * 0.4))]; draw(); });
+    cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") return; drag = { x: e.clientX, r: rot.slice() }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", (e) => { if (!drag) return; rot = [drag.r[0] + (e.clientX - drag.x) * 0.4, 0]; draw(); });
     cv.addEventListener("pointerup", () => (drag = null));
     new ResizeObserver(resize).observe(cv);
     loadWorld().then((w) => { world = w; draw(); });
+    loadTexture().then((t) => { tex = t; startLookup(); draw(); });
     setProj("mercator");
-    // slow spin when visible
     let vis = false; new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv);
-    if (!RM) (function spin() { if (vis && !drag && !document.hidden) { rot[0] += 0.12; draw(); } requestAnimationFrame(spin); })();
+    (function loop() {
+      if (vis && !document.hidden) {
+        const busy = stepLookup(12);
+        if (!RM && !drag) rot[0] += 0.12;
+        if (busy || (!RM && !drag)) draw();
+      }
+      requestAnimationFrame(loop);
+    })();
   } else if (lab) lab.style.display = "none";
 })();

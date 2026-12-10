@@ -18,6 +18,53 @@ const CONTACT = {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.GIS_REDUCED_MOTION = reduceMotion;
 
+  /* ---------- contact boosters: floating buttons, phone bar, invitation card ---------- */
+  const IG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.2 5.1 3.9 7.9 3.8 9 3.6 9.3 3.6 12 3.6zM12 2C9.3 2 8.9 2 7.9 2.1 4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.7 2.1 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.1 5.7-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.7-2.1-5.7-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg>';
+  const waFloat = $(".wa-float");
+  const WA_SVG = waFloat ? waFloat.querySelector("svg").outerHTML : "";
+  if (waFloat) {
+    const stack = document.createElement("div");
+    stack.className = "float-stack";
+    stack.innerHTML = `<a class="ig-float" data-ig href="#" aria-label="Follow and message on Instagram">${IG_SVG}<span>Message on Instagram</span></a>`;
+    waFloat.replaceWith(stack); stack.appendChild(waFloat);
+    const bar = document.createElement("div");
+    bar.className = "mobile-cta";
+    bar.innerHTML = `<a class="m-wa" data-wa href="#">${WA_SVG} WhatsApp</a><a class="m-ig" data-ig href="#">${IG_SVG} Instagram</a>`;
+    document.body.appendChild(bar);
+  }
+  if (!/contact\.html$/.test(location.pathname) && !sessionStorage.getItem("gisInviteSeen")) {
+    const card = document.createElement("aside");
+    card.className = "invite"; card.setAttribute("aria-label", "Contact invitation");
+    card.innerHTML = `<button class="inv-x" aria-label="Close">×</button><div class="inv-globe" aria-hidden="true"></div>
+      <div><strong>Have a GIS or mapping project?</strong><p>Send your idea on WhatsApp or Instagram and get a clear quote and timeline.</p>
+      <div class="inv-btns"><a class="btn btn-wa" data-wa href="#">${WA_SVG} WhatsApp</a><a class="btn btn-ig" data-ig href="#">${IG_SVG} Instagram</a></div></div>`;
+    document.body.appendChild(card);
+    const show = () => { if (card.classList.contains("show") || sessionStorage.getItem("gisInviteSeen")) return; card.classList.add("show"); sessionStorage.setItem("gisInviteSeen", "1"); };
+    const t = setTimeout(show, 25000);
+    window.addEventListener("scroll", function sc() { const h = document.documentElement; if (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) > 0.6) { show(); window.removeEventListener("scroll", sc); } }, { passive: true });
+    card.querySelector(".inv-x").addEventListener("click", () => { card.classList.remove("show"); clearTimeout(t); sessionStorage.setItem("gisInviteSeen", "1"); });
+  }
+
+  /* ---------- headings: every "O" becomes a little globe, every word-initial "C" gets an orbit ---------- */
+  $$("h1, h2").forEach((h) => {
+    if (h.closest("[data-noglyph], .maplibregl-popup, .leaflet-popup")) return;
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const txt = node.nodeValue;
+      if (!/[oO]|(^|[^A-Za-z])[cC]/.test(txt)) return;
+      const frag = document.createDocumentFragment(); let buf = "";
+      const flush = () => { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ""; } };
+      for (let i = 0; i < txt.length; i++) {
+        const ch = txt[i], prev = i ? txt[i - 1] : (node.previousSibling && node.previousSibling.textContent ? node.previousSibling.textContent.slice(-1) : " ");
+        if (ch === "o" || ch === "O") { flush(); const sp = document.createElement("span"); sp.className = ch === "O" ? "g-o up" : "g-o"; sp.textContent = ch; frag.appendChild(sp); }
+        else if ((ch === "C" || ch === "c") && !/[A-Za-z]/.test(prev)) { flush(); const sp = document.createElement("span"); sp.className = ch === "C" ? "g-c up" : "g-c"; sp.textContent = ch; frag.appendChild(sp); }
+        else buf += ch;
+      }
+      flush(); node.parentNode.replaceChild(frag, node);
+    });
+  });
+
   /* ---------- contact links ---------- */
   const waLink = (msg) => "https://wa.me/" + CONTACT.whatsapp + "?text=" + encodeURIComponent(msg || CONTACT.waMessage);
   $$("[data-wa]").forEach((a) => {
@@ -262,7 +309,7 @@ const CONTACT = {
             case 10: seg(top, right); seg(left, bottom); break;
           }
         }
-        ctx.strokeStyle = index ? "rgba(45,212,191,.42)" : "rgba(45,212,191,.16)";
+        ctx.strokeStyle = index ? "rgba(122,179,66,.45)" : "rgba(76,179,234,.28)";
         ctx.lineWidth = index ? 1.3 : 0.8;
         ctx.stroke();
       }

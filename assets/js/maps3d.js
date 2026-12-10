@@ -1,7 +1,7 @@
 /* =========================================================
    GISpatial Stratic – 3D maps & live data (MapLibre GL)
    Data sources (all free & public):
-   - Satellite imagery: Esri World Imagery
+   - Satellite imagery: EOX Sentinel-2 cloudless 2016 (CC-BY 4.0, no API key)
    - Terrain (DEM): AWS Terrain Tiles (SRTM, GMTED, …), terrarium encoding
    - 3D buildings & streets: OpenStreetMap via OpenFreeMap
    - Earthquakes: USGS real-time GeoJSON feeds
@@ -22,7 +22,8 @@
 
   /* ---------- tile sources ---------- */
   const SRC = {
-    imagery: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" },
+    // real Sentinel-2 satellite mosaic – free, no API key (CC-BY 4.0)
+    imagery: { type: "raster", tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, maxzoom: 14, attribution: "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" },
     topo: { type: "raster", tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 17, attribution: "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)" },
     dark: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors © CARTO" },
     labels: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19 },
@@ -313,7 +314,7 @@
       name: "Land surface temperature – MODIS", text: "Daytime land surface temperature on 15 July 2024. Used for urban heat island, drought and agriculture studies.", legend: '<div class="lg-bar" style="background:linear-gradient(90deg,#2c3cbf,#2fb5d6,#f2e35c,#f08a24,#b3122b)"></div><div class="lg-lbl"><span>Cool</span><span>Hot</span></div>' },
     night: { layer: "VIIRS_Black_Marble", matrix: "GoogleMapsCompatible_Level8", ext: "png", max: 8, date: "2016-01-01",
       name: "Night lights – Black Marble", text: "NASA Black Marble composite of lights at night: a proxy for population, urbanisation and electricity access.", legend: "" },
-    hires: { esri: true, name: "High-resolution imagery – Esri", text: "Sub-metre satellite and aerial imagery – zoom in to see individual buildings, fields and roads.", legend: "" }
+    hires: { esri: true, name: "Sentinel-2 cloudless mosaic – EOX", text: "A cloud-free 10 m mosaic of the whole planet made from thousands of Copernicus Sentinel-2 images. Zoom in to see fields, rivers, cities and mountains.", legend: "" }
   };
   const gibsTiles = (g, date) => [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${g.layer}/default/${date}/${g.matrix}/{z}/{y}/{x}.${g.ext}`];
 

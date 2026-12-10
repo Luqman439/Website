@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/logo/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/img/logo/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0d1b24">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
@@ -34,8 +34,8 @@
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
     <a class="brand" href="index.html" aria-label="GISpatial Stratic – home">
-      <img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200">
-      <img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200">
+      <img class="logo-desktop" src="assets/img/logo/logo-horizontal.png" alt="GISpatial Stratic logo" width="353" height="200">
+      <img class="logo-mobile" src="assets/img/logo/logo-icon.png" alt="GISpatial Stratic logo" width="127" height="200">
       <span class="brand-text">GISpatial Stratic<small>GIS · REMOTE SENSING</small></span>
     </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
@@ -45,12 +45,12 @@
 <main>
 
 <section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / 3D Maps</nav><span class="eyebrow">3D maps · live Earth data</span><h1>Interactive 3D GIS maps and live satellite data</h1>
-<p class="lead" style="margin-top:.8rem">Explore real terrain, cities, earthquakes and Earth observation imagery in 3D. Every map uses real, open data from NASA, USGS, Esri and OpenStreetMap. Click anywhere to see live information for that location.</p>
+<p class="lead" style="margin-top:.8rem">Explore real terrain, cities, earthquakes and Earth observation imagery in 3D. Every map uses real, open data from NASA, USGS, ESA Copernicus and OpenStreetMap, with no API keys and no sign-up. Click anywhere to see live information for that location.</p>
 <div class="btn-row"><a class="btn btn-globe" href="#terrain">3D terrain</a><a class="btn btn-ghost" href="#city">3D city</a><a class="btn btn-ghost" href="#quakes">Live earthquakes</a><a class="btn btn-ghost" href="#satellite">Satellite data</a></div></div></section>
 
 <section id="terrain"><div class="container">
   <div class="section-head"><span class="eyebrow">Digital elevation model + satellite imagery</span><h2>3D terrain explorer</h2>
-  <p class="lead">High-resolution satellite imagery draped over a global digital elevation model (SRTM / Copernicus). Tilt with right-click or two fingers. <b>Click a point</b> to get its elevation, slope and aspect calculated from the DEM, plus the current weather.</p></div>
+  <p class="lead">Sentinel-2 satellite imagery draped over a global digital elevation model (SRTM / Copernicus). Tilt with right-click or two fingers. <b>Click a point</b> to get its elevation, slope and aspect calculated from the DEM, plus the current weather.</p></div>
   <div class="map-panel tall">
     <div class="map-toolbar l">
       <div class="tb-group" role="group" aria-label="Places"><button data-place="salzburg" class="on">Salzburg</button><button data-place="glockner">Grossglockner</button><button data-place="hunza">Hunza</button><button data-place="potohar">Potohar</button><button data-place="everest">Everest</button><button data-place="grandcanyon">Grand Canyon</button></div>
@@ -96,7 +96,7 @@
     </div>
     <aside class="rs-side">
       <div><h4>Data layer</h4>
-        <div class="rs-layers" role="group" aria-label="Remote sensing layer"><button data-rs="truecolor" class="on">True colour (daily)</button><button data-rs="ndvi">Vegetation – NDVI</button><button data-rs="lst">Land surface temperature</button><button data-rs="night">Night lights</button><button data-rs="hires">High-resolution imagery</button></div></div>
+        <div class="rs-layers" role="group" aria-label="Remote sensing layer"><button data-rs="truecolor" class="on">True colour (daily)</button><button data-rs="ndvi">Vegetation – NDVI</button><button data-rs="lst">Land surface temperature</button><button data-rs="night">Night lights</button><button data-rs="hires">Sentinel-2 mosaic (10 m)</button></div></div>
       <label class="rs-date">Image date <input type="date" data-date></label>
       <label>Layer opacity <input type="range" min="0" max="1" step="0.05" value="1" data-opacity></label>
       <div class="rs-info"></div>
@@ -115,15 +115,16 @@
     <a class="card src-card" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener"><small>AWS OPEN DATA</small><h3>Terrain tiles (DEM)</h3><p>Global elevation model combining SRTM, GMTED and other DEMs, used for the 3D terrain.</p><span class="go">Learn more ↗</span></a>
     <a class="card src-card" href="https://www.openstreetmap.org/" target="_blank" rel="noopener"><small>OPENSTREETMAP</small><h3>Buildings &amp; streets</h3><p>Community-mapped building footprints and heights, used for the 3D city model.</p><span class="go">Learn more ↗</span></a>
     <a class="card src-card" href="https://open-meteo.com/" target="_blank" rel="noopener"><small>OPEN-METEO</small><h3>Weather &amp; elevation API</h3><p>Current weather and Copernicus DEM elevation for any point you click.</p><span class="go">Learn more ↗</span></a>
-    <a class="card src-card" href="https://www.esri.com/en-us/arcgis/products/arcgis-living-atlas" target="_blank" rel="noopener"><small>ESRI</small><h3>World Imagery</h3><p>Sub-metre satellite and aerial imagery basemap from the ArcGIS Living Atlas.</p><span class="go">Learn more ↗</span></a>
+    <a class="card src-card" href="https://s2maps.eu/" target="_blank" rel="noopener"><small>EOX · COPERNICUS</small><h3>Sentinel-2 cloudless</h3><p>A cloud-free 10 m satellite mosaic of the whole Earth, built from Copernicus Sentinel-2 imagery, used as the satellite basemap.</p><span class="go">Learn more ↗</span></a>
   </div>
 </div></section>
 
 <section><div class="container"><div class="cta">
-  <div><h2>Need maps like these for your project?</h2><p>Interactive web maps, 3D terrain visualisations and remote sensing analysis, built for your study area and data.</p></div>
+  <div><h2>Need maps like these for your project?</h2><p>Interactive web maps, 3D terrain visualisations and remote sensing analysis, built for your study area and data.</p><span class="cta-handle">WhatsApp <b data-text="wa">+49 162 33 604 33</b> · Instagram <b data-text="ig">@gispatialstratic</b></span></div>
   <div><div class="btn-row">
   <a class="btn btn-wa" data-wa="Hello GISpatial Stratic, I am interested in an interactive / 3D map for my project." href="#">WhatsApp</a>
   <a class="btn btn-ghost" data-email href="#">Email</a>
+  <a class="btn btn-ig" data-ig href="#">Instagram</a>
   <a class="btn btn-ghost" href="contact.html">Request a quote</a>
 </div></div>
 </div></div></section>
@@ -132,7 +133,7 @@
 <footer class="site-footer">
   <div class="container foot-grid">
     <div>
-      <a class="foot-logo" href="index.html"><img class="logo-desktop" src="assets/img/logo/logo-horizontal-dark.png" alt="GISpatial Stratic logo" width="353" height="200"><img class="logo-mobile" src="assets/img/logo/logo-icon-dark.png" alt="GISpatial Stratic logo" width="127" height="200"></a>
+      <a class="foot-logo" href="index.html"><img class="logo-desktop" src="assets/img/logo/logo-horizontal.png" alt="GISpatial Stratic logo" width="353" height="200"><img class="logo-mobile" src="assets/img/logo/logo-icon.png" alt="GISpatial Stratic logo" width="127" height="200"></a>
       <p style="margin-top:.8rem;max-width:360px">GIS mapping, spatial analysis, remote sensing and GIS training for students, researchers and businesses worldwide.</p>
     </div>
     <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="maps.html">3D Maps</a></li><li><a href="learn-gis.html">Learn GIS</a></li><li><a href="contact.html">Contact</a></li></ul></div>
