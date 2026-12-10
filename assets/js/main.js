@@ -101,23 +101,35 @@ const CONTACT = {
   const progress = document.createElement("div");
   progress.className = "progress";
   document.body.appendChild(progress);
+  let scrollTimer = 0, scrollQueued = false;
+  window.addEventListener("scroll", () => { window.GIS_SCROLLING = true; clearTimeout(scrollTimer); scrollTimer = setTimeout(() => (window.GIS_SCROLLING = false), 160); }, { passive: true });
   function onScroll() {
+    if (scrollQueued) return; scrollQueued = true;
+    requestAnimationFrame(() => { scrollQueued = false; updScroll(); });
+  }
+  function updScroll() {
     const h = document.documentElement;
     const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
     progress.style.transform = `scaleX(${p})`;
     if (header) header.classList.toggle("scrolled", h.scrollTop > 20);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  updScroll();
 
   /* ---------- card spotlight that follows the mouse ---------- */
+  let pmQueued = false, pmEv = null;
   document.addEventListener("pointermove", (e) => {
-    const c = e.target.closest && e.target.closest(".card");
-    if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", e.clientX - r.left + "px");
-    c.style.setProperty("--my", e.clientY - r.top + "px");
-  });
+    if (e.pointerType !== "mouse" || window.GIS_SCROLLING) return;
+    pmEv = e; if (pmQueued) return; pmQueued = true;
+    requestAnimationFrame(() => {
+      pmQueued = false; const ev = pmEv;
+      const c = ev.target.closest && ev.target.closest(".card");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", ev.clientX - r.left + "px");
+      c.style.setProperty("--my", ev.clientY - r.top + "px");
+    });
+  }, { passive: true });
 
   /* ---------- reveal on scroll ---------- */
   const revealEls = $$(".section-head, main .card, .map-card, .step, .cta, details, .stat, .map-panel, .proj-lab > *, .layers-demo > *, .contact-list li");
@@ -295,7 +307,7 @@ const CONTACT = {
       }
     }
     function loop(now) {
-      if (visible && !document.hidden && now - last > 50) { t += 0.006; draw(); last = now; }
+      if (visible && !document.hidden && !window.GIS_SCROLLING && now - last > 60) { t += 0.006; draw(); last = now; }
       requestAnimationFrame(loop);
     }
     size(); draw();

@@ -8,11 +8,35 @@
    - Remote sensing layers: NASA GIBS (VIIRS, MODIS, Black Marble)
    - Click info: Open-Meteo (weather, elevation), Nominatim / OSM (place names)
    ========================================================= */
-(function () {
+const GIS_ML_SRC = (document.currentScript && document.currentScript.src || "").replace(/assets\/js\/maps3d\.js.*$/, "assets/vendor/maplibre/maplibre-gl.js");
+(function boot() {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  if (typeof window.maplibregl === "undefined") return;
+  if (typeof window.maplibregl === "undefined") {
+    // speed: the 3D map library (~800 KB) is downloaded only when a map comes near the screen
+    const els = $$("[data-map3d]");
+    if (!els.length || !GIS_ML_SRC) return;
+    let started = false;
+    const io = new IntersectionObserver((en) => {
+      if (started || !en.some((x) => x.isIntersecting)) return;
+      started = true; io.disconnect();
+      const sc = document.createElement("script"); sc.src = GIS_ML_SRC; sc.onload = boot; document.head.appendChild(sc);
+    }, { rootMargin: "1200px" });
+    els.forEach((el) => io.observe(el));
+    return;
+  }
+  // speed: no tile fade-in, quicker zoom response
+  if (!maplibregl.Map.__gisFast) {
+    const MapBase = maplibregl.Map;
+    maplibregl.Map = class extends MapBase {
+      constructor(o) {
+        super(Object.assign({ fadeDuration: 0, refreshExpiredTiles: false, cancelPendingTileRequestsWhileZooming: true }, o));
+        try { this.scrollZoom.setWheelZoomRate(1 / 220); this.scrollZoom.setZoomRate(1 / 60); } catch (e) {}
+      }
+    };
+    maplibregl.Map.__gisFast = true;
+  }
 
   const webgl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
   if (!webgl) {
@@ -25,8 +49,9 @@
     // real Sentinel-2 satellite mosaic – free, no API key (CC-BY 4.0)
     imagery: { type: "raster", tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, maxzoom: 14, attribution: "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" },
     topo: { type: "raster", tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 17, attribution: "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)" },
-    dark: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors © CARTO" },
-    labels: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19 },
+    // light reference map (OpenStreetMap data, rendered by EOX) – free, no API key
+    dark: { type: "raster", tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, maxzoom: 16, attribution: "Terrain Light { Data © OpenStreetMap contributors and others, Rendering © EOX }" },
+    labels: { type: "raster", tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png"], tileSize: 256, maxzoom: 16, attribution: "Overlay { Data © OpenStreetMap contributors, Rendering © EOX }" },
     dem: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14, attribution: "Terrain: AWS Terrain Tiles (SRTM, GMTED, ETOPO1)" }
   };
   const copy = (o) => JSON.parse(JSON.stringify(o));
@@ -74,7 +99,7 @@
 
   // create maps only when they scroll into view (saves data & battery)
   function lazy(el, init) {
-    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); init(el); } }, { rootMargin: "200px" });
+    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); init(el); } }, { rootMargin: "700px" });
     io.observe(el);
   }
   function controls(map, opt = {}) {
@@ -135,8 +160,8 @@
         version: 8,
         sources: { imagery: copy(SRC.imagery), topo: copy(SRC.topo), dem: Object.assign(copy(SRC.dem), { maxzoom: 13 }) },
         layers: [
-          { id: "imagery", type: "raster", source: "imagery", paint: { "raster-fade-duration": 200 } },
-          { id: "topo", type: "raster", source: "topo", layout: { visibility: "none" }, paint: { "raster-fade-duration": 200 } }
+          { id: "imagery", type: "raster", source: "imagery", paint: { "raster-fade-duration": 0 } },
+          { id: "topo", type: "raster", source: "topo", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } }
         ],
         terrain: { source: "dem", exaggeration: 1 },
         sky: { "sky-color": "#8cc4ef", "horizon-color": "#eef6fb", "fog-color": "#eef6fb", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.5, "fog-ground-blend": 0.3 }
@@ -473,7 +498,7 @@
         version: 8, projection: { type: "globe" },
         sources: { dark: copy(SRC.dark), imagery: copy(SRC.imagery), labels: copy(SRC.labels) },
         layers: [
-          { id: "bg", type: "background", paint: { "background-color": "#050c10" } },
+          { id: "bg", type: "background", paint: { "background-color": "#dfeaf2" } },
           { id: "dark", type: "raster", source: "dark" },
           { id: "imagery", type: "raster", source: "imagery", layout: { visibility: "none" } },
           { id: "labels", type: "raster", source: "labels" }
@@ -499,7 +524,7 @@
       map.setLayoutProperty("imagery", "visibility", g.esri ? "visible" : "none");
       if (!g.esri) {
         map.addSource("gibs", { type: "raster", tiles: gibsTiles(g, g.dated ? (dateIn ? dateIn.value : daysAgo(2)) : g.date), tileSize: 256, maxzoom: g.max, attribution: "Imagery: NASA GIBS / EOSDIS" });
-        map.addLayer({ id: "gibs", type: "raster", source: "gibs", paint: { "raster-opacity": op ? +op.value : 1, "raster-fade-duration": 400 } }, "labels");
+        map.addLayer({ id: "gibs", type: "raster", source: "gibs", paint: { "raster-opacity": op ? +op.value : 1, "raster-fade-duration": 0 } }, "labels");
       }
     }
     show("truecolor");

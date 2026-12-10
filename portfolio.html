@@ -26,7 +26,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preconnect" href="https://tiles.maps.eox.at" crossorigin>
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://gibs.earthdata.nasa.gov" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=20261210">
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://luqman439.github.io/Website/"}, {"@type": "ListItem", "position": 2, "name": "Portfolio", "item": "https://luqman439.github.io/Website/portfolio.html"}]}</script>
 </head>
@@ -84,7 +88,7 @@
   <div class="section-head center"><span class="eyebrow">Project map</span><h2>Where the projects are</h2>
   <p class="lead">Click a pin for the project summary, or fly straight to a study area. Prefer 3D? <a href="#" data-open-globe>Open the project globe →</a></p></div>
   <div class="map-panel">
-    <div class="map-toolbar"><div class="tb-group" role="group" aria-label="Basemap"><button data-base="dark" class="on">Dark</button><button data-base="satellite">Satellite</button><button data-base="streets">Streets</button><button data-base="topo">Topo</button></div><div class="tb-group" role="group" aria-label="Fly to"><button data-fly="maxglan" data-z="14">Maxglan, Salzburg</button><button data-fly="potohar" data-z="8">Potohar, Pakistan</button></div></div>
+    <div class="map-toolbar"><div class="tb-group" role="group" aria-label="Basemap"><button data-base="dark" class="on">Map</button><button data-base="satellite">Satellite</button><button data-base="streets">Streets</button><button data-base="topo">Topo</button></div><div class="tb-group" role="group" aria-label="Fly to"><button data-fly="maxglan" data-z="14">Maxglan, Salzburg</button><button data-fly="potohar" data-z="8">Potohar, Pakistan</button></div></div>
     <div class="lmap" data-project-map="portfolio" aria-label="Map of project locations"></div>
   </div>
 </div></section>
@@ -118,7 +122,7 @@
 <script src="assets/vendor/d3.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script src="assets/vendor/leaflet/leaflet.js"></script>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/gis.js"></script>
+<script src="assets/js/main.js?v=20261210"></script>
+<script src="assets/js/gis.js?v=20261210"></script>
 </body>
 </html>

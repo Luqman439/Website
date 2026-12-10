@@ -31,7 +31,7 @@ Pages: `index.html` (Home), `services.html`, `portfolio.html`, `learn-gis.html`,
 
 The libraries (d3, topojson, Leaflet, MapLibre GL) and the world outline data are stored in `assets/vendor/`,
 so the site does not depend on outside script servers. Map data loads live from free public services:
-EOX Sentinel-2 cloudless (satellite basemap, CC-BY 4.0), OpenFreeMap (OpenStreetMap), CARTO, OpenTopoMap,
+EOX Sentinel-2 cloudless (satellite basemap, CC-BY 4.0), OpenFreeMap (OpenStreetMap), EOX Maps (terrain-light, OSM, label overlay), OpenTopoMap,
 AWS Terrain Tiles, NASA GIBS, USGS earthquake feeds, Open-Meteo (weather & elevation) and Nominatim (place names).
 None of them needs an API key or account.
 

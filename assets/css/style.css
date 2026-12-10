@@ -575,3 +575,10 @@ section:nth-of-type(3n) .eyebrow{color:#d98a0b}
 .lm-pop .lm-photo img{display:block;width:100%;max-height:180px;object-fit:cover}
 .lm-pop .lm-facts{font-size:.8rem;color:#2389cf;font-weight:600;margin:.4rem 0 .2rem}
 .lm-pop .lm-extract{font-size:.82rem;line-height:1.45;color:#334;margin:0 0 .4rem}
+
+
+/* ---------- performance: smooth scrolling ---------- */
+.site-header,.hud,.tb-group,.gm-side,.map-stats,.btn-ghost,.invite,.float-stack a{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.site-header{background:rgba(255,255,255,.985)!important}
+main>section:not(:first-child):not(:has(canvas,[data-map3d],[data-project-map],#proj-lab,.leaflet-container)),.site-footer{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.progress{will-change:transform}
