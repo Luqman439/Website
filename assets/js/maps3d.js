@@ -150,6 +150,73 @@ const GIS_ML_SRC = (document.currentScript && document.currentScript.src || "").
     map.once("idle", done); setTimeout(done, 12000);
     return el;
   }
+  /* ---------- place search (OpenStreetMap Nominatim – free, no API key) ---------- */
+  // turns <div class="map-search"><input></div> into a search box with suggestions
+  function placeSearch(box, onPick) {
+    if (!box) return null;
+    const input = box.querySelector("input");
+    let list = box.querySelector(".ms-list");
+    if (!list) { list = document.createElement("ul"); list.className = "ms-list"; list.setAttribute("role", "listbox"); box.appendChild(list); }
+    let timer = 0, seq = 0, results = [], active = -1;
+    const close = () => { list.innerHTML = ""; list.classList.remove("open"); active = -1; };
+    const pick = (r) => { if (!r) return; input.value = r.short; close(); box.dataset.lon = r.lon; box.dataset.lat = r.lat; onPick && onPick(r); };
+    const render = () => {
+      list.innerHTML = results.length
+        ? results.map((r, i) => `<li role="option" data-i="${i}" class="${i === active ? "on" : ""}"><b>${esc(r.short)}</b><span>${esc(r.rest)}</span></li>`).join("")
+        : '<li class="ms-none">No place found – try another spelling</li>';
+      list.classList.add("open");
+    };
+    const search = (q, thenPick) => {
+      const my = ++seq;
+      list.innerHTML = '<li class="ms-none">Searching…</li>'; list.classList.add("open");
+      getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&q=${encodeURIComponent(q)}`)
+        .then((d) => {
+          if (my !== seq) return;
+          results = (d || []).map((x) => {
+            const parts = String(x.display_name || "").split(", ");
+            return { lon: +x.lon, lat: +x.lat, name: x.display_name, short: x.name || parts[0], rest: parts.slice(x.name ? 1 : 1).join(", "), bbox: x.boundingbox ? x.boundingbox.map(Number) : null, type: x.type, cls: x.category || x.class };
+          });
+          active = results.length ? 0 : -1;
+          if (thenPick && results.length) pick(results[0]); else render();
+        })
+        .catch(() => { if (my === seq) list.innerHTML = '<li class="ms-none">Search is not available right now. Please try again.</li>'; });
+    };
+    input.addEventListener("input", () => {
+      delete box.dataset.lon; delete box.dataset.lat;
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 3) { close(); return; }
+      timer = setTimeout(() => search(q), 450); // Nominatim allows ~1 request per second
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!results.length) return; e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length; render();
+      } else if (e.key === "Enter") {
+        e.preventDefault(); clearTimeout(timer);
+        if (list.classList.contains("open") && results[active]) pick(results[active]);
+        else if (input.value.trim().length >= 2) search(input.value.trim(), true);
+      } else if (e.key === "Escape") close();
+    });
+    list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(results[+li.dataset.i]); } });
+    input.addEventListener("blur", () => setTimeout(close, 150));
+    // resolve the typed text even if no suggestion was clicked
+    return {
+      get: () => new Promise((resolve) => {
+        if (box.dataset.lon) return resolve({ lon: +box.dataset.lon, lat: +box.dataset.lat, short: input.value });
+        const q = input.value.trim(); if (q.length < 2) return resolve(null);
+        getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=${encodeURIComponent(q)}`)
+          .then((d) => { if (d && d[0]) { box.dataset.lon = d[0].lon; box.dataset.lat = d[0].lat; resolve({ lon: +d[0].lon, lat: +d[0].lat, short: q }); } else resolve(null); })
+          .catch(() => resolve(null));
+      })
+    };
+  }
+  // camera for a search result: zoom from its bounding box
+  function zoomFor(r, min, max) {
+    if (!r.bbox) return max;
+    const span = Math.max(Math.abs(r.bbox[1] - r.bbox[0]), Math.abs(r.bbox[3] - r.bbox[2]) * Math.cos(r.lat * Math.PI / 180));
+    return Math.max(min, Math.min(max, Math.log2(360 / Math.max(span, 1e-4)) - 0.6));
+  }
   function terrainMap(el) {
     const panel = el.closest(".map-panel");
     const start = TERRAIN_PLACES[el.dataset.start || "salzburg"];
@@ -175,10 +242,12 @@ const GIS_ML_SRC = (document.currentScript && document.currentScript.src || "").
     const title = $(".map-title", panel);
     if (title) title.textContent = start.label;
 
-    seg(panel, "data-place", (k) => {
-      const p = TERRAIN_PLACES[k];
-      map.flyTo({ center: p.center, zoom: p.zoom, pitch: p.pitch, bearing: p.bearing, duration: 4000, essential: true });
-      if (title) title.textContent = p.label;
+    const tPopup = new maplibregl.Popup({ maxWidth: "300px", className: "gis-popup" });
+    placeSearch($("[data-search]", panel), (r) => {
+      const z = zoomFor(r, 9.5, 14);
+      map.flyTo({ center: [r.lon, r.lat], zoom: z, pitch: 60, bearing: map.getBearing(), duration: 4000, essential: true });
+      if (title) title.textContent = r.short;
+      map.once("moveend", () => tPopup.setLngLat([r.lon, r.lat]).setHTML(pointInfo(r.lon, r.lat, `<div class="pi-title">${esc(r.short)}</div><div class="pi-addr">${esc(r.rest)}</div>`)).addTo(map));
     });
     // basemap switch changes only the picture on the ground – relief and camera stay the same
     seg(panel, "data-base3d", (k) => ready(map, () => {
@@ -225,17 +294,6 @@ const GIS_ML_SRC = (document.currentScript && document.currentScript.src || "").
   function wiki(title) {
     if (!wikiCache[title]) wikiCache[title] = getJSON(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`).catch(() => null);
     return wikiCache[title];
-  }
-  // great-circle interpolation between two [lng, lat] points
-  function gcInterp(a, b) {
-    const r = Math.PI / 180, l1 = a[0] * r, p1 = a[1] * r, l2 = b[0] * r, p2 = b[1] * r;
-    const d = 2 * Math.asin(Math.sqrt(Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2));
-    return { km: d * 6371, at: (t) => {
-      if (d < 1e-9) return a.slice();
-      const A = Math.sin((1 - t) * d) / Math.sin(d), B = Math.sin(t * d) / Math.sin(d);
-      const x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2), y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2), z = A * Math.sin(p1) + B * Math.sin(p2);
-      return [Math.atan2(y, x) / r, Math.atan2(z, Math.hypot(x, y)) / r];
-    } };
   }
   const bearingOf = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r), x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 
@@ -327,82 +385,103 @@ const GIS_ML_SRC = (document.currentScript && document.currentScript.src || "").
       }
       popup.setLngLat(e.lngLat).setHTML(pointInfo(e.lngLat.lng, e.lngLat.lat, extra)).addTo(map);
     });
-    const go = (k) => {
-      const p = CITY_PLACES[k]; here = k;
-      map.flyTo({ center: p.center, zoom: p.zoom, pitch: p.pitch, bearing: p.bearing, duration: 4000, essential: true });
-      if (title) title.textContent = p.label;
-      $$("[data-city]", panel).forEach((b) => b.classList.toggle("on", b.dataset.city === k));
-    };
-    $$("[data-city]", panel).forEach((b) => b.addEventListener("click", () => { stopTour(); go(b.dataset.city); }));
-
-    /* ---------- travel from one place to another ---------- */
-    let traveling = false, tourOn = false, plane = null;
-    const fromSel = $("[data-from]", panel), toSel = $("[data-to]", panel);
-    if (fromSel && toSel) {
-      const opts = Object.entries(CITY_PLACES).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join("");
-      fromSel.innerHTML = opts; toSel.innerHTML = opts; toSel.value = "islamabad";
-    }
-    function travel(fromK, toK) {
-      return new Promise((resolve) => {
-        const A = CITY_PLACES[fromK], B = CITY_PLACES[toK];
-        if (!A || !B || fromK === toK) { go(toK); setTimeout(resolve, 4200); return; }
-        traveling = true; popup.remove(); photoMarkers.forEach((p) => p.pin.classList.add("hide"));
-        const gc = gcInterp(A.center, B.center), N = 128, line = [];
-        for (let i = 0; i <= N; i++) line.push(gc.at(i / N));
-        const data = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }] };
-        ready(map, () => {
-          if (map.getSource("route")) map.getSource("route").setData(data);
-          else {
-            map.addSource("route", { type: "geojson", data });
-            map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": "#4cb3ea", "line-width": 9, "line-opacity": 0.25, "line-blur": 4 } });
-            map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round" }, paint: { "line-color": "#f4a423", "line-width": 3, "line-dasharray": [2, 1.5] } });
-          }
-        });
-        if (!plane) {
-          const pe = document.createElement("div"); pe.className = "plane-marker";
-          pe.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 0 1.4.7 1.4 1.5V9l7.6 4.4v2l-7.6-2.3v4.6l2.2 1.7V21L12 20l-3.6 1v-1.6l2.2-1.7v-4.6L3 15.4v-2L10.6 9V3.5C10.6 2.7 11.2 2 12 2z"/></svg>';
-          plane = new maplibregl.Marker({ element: pe, rotationAlignment: "map", pitchAlignment: "map" });
-        }
-        plane.setLngLat(A.center).addTo(map);
-        const km = gc.km, zMin = Math.max(2.2, Math.min(12.5, 13.6 - Math.log2(km + 1) * 1.15));
-        const dur = Math.max(5000, Math.min(12000, 4200 + Math.log2(km + 1) * 650));
-        if (title) title.textContent = `Travelling to ${B.label} · ${Math.round(km).toLocaleString()} km`;
-        const t0 = performance.now();
-        (function step(now) {
-          const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          const pos = gc.at(e), ahead = gc.at(Math.min(1, e + 0.01)), hd = bearingOf(pos, ahead);
-          plane.setLngLat(pos).setRotation(hd);
-          const dip = Math.sin(Math.PI * e);
-          const zoom = (A.zoom * (1 - e) + B.zoom * e) * (1 - dip) + zMin * dip;
-          map.jumpTo({ center: pos, zoom, pitch: (A.pitch * (1 - e) + B.pitch * e) * (1 - dip) + 35 * dip, bearing: k < .5 ? A.bearing + (hd - A.bearing) * dip : B.bearing + (hd - B.bearing) * dip });
-          if (k < 1) requestAnimationFrame(step);
-          else {
-            traveling = false; plane.remove(); setTimeout(() => map.fire("moveend"), 1300);
-            map.easeTo({ center: B.center, zoom: B.zoom, pitch: B.pitch, bearing: B.bearing, duration: 1200 });
-            here = toK; if (title) title.textContent = B.label;
-            $$("[data-city]", panel).forEach((b) => b.classList.toggle("on", b.dataset.city === toK));
-            setTimeout(resolve, 1300);
-          }
-        })(t0);
-      });
-    }
-    const goBtn = $("[data-travel]", panel), tourBtn = $("[data-tour]", panel);
-    if (goBtn) goBtn.addEventListener("click", () => { if (traveling) return; stopTour(); travel(fromSel.value, toSel.value); });
-    function stopTour() { tourOn = false; if (tourBtn) { tourBtn.classList.remove("on"); tourBtn.textContent = "Start world tour"; } }
-    if (tourBtn) tourBtn.addEventListener("click", async () => {
-      if (tourOn) { stopTour(); return; }
-      tourOn = true; tourBtn.classList.add("on"); tourBtn.textContent = "Stop tour";
-      const order = Object.keys(CITY_PLACES);
-      let i = order.indexOf(here);
-      while (tourOn) {
-        const next = order[(i + 1) % order.length];
-        if (!traveling) await travel(order[i], next);
-        i = (i + 1) % order.length;
-        if (!tourOn) break;
-        await new Promise((r) => setTimeout(r, 3500));
-      }
+    // search: fly to any place, then show its address, weather and elevation
+    placeSearch($("[data-search]", panel), (r) => {
+      stopDrive();
+      const z = zoomFor(r, 12, 17);
+      map.flyTo({ center: [r.lon, r.lat], zoom: z, pitch: 62, bearing: map.getBearing(), duration: 3500, essential: true });
+      if (title) title.textContent = r.short;
+      map.once("moveend", () => popup.setLngLat([r.lon, r.lat]).setHTML(pointInfo(r.lon, r.lat, `<div class="pi-title">${esc(r.short)}</div><div class="pi-addr">${esc(r.rest)}</div>`)).addTo(map));
     });
-    ["mousedown", "touchstart", "wheel"].forEach((ev) => map.on(ev, () => { if (tourOn && !traveling) stopTour(); }));
+
+    /* ---------- road trip: a car drives the real road route (OSRM, OpenStreetMap roads) ---------- */
+    let traveling = false, car = null, driveId = 0;
+    const fromS = placeSearch($("[data-from]", panel)), toS = placeSearch($("[data-to]", panel));
+    const status = $(".drive-status", panel), driveBtn = $("[data-drive]", panel);
+    const setStatus = (t) => { if (status) { status.innerHTML = t; status.classList.toggle("show", !!t); } };
+    const hav = (a, b) => { const r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(h)); };
+    const fmtDur = (s) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} h ${m} min` : `${m} min`; };
+    function stopDrive() {
+      driveId++; traveling = false;
+      if (car) car.remove();
+      if (driveBtn) { driveBtn.textContent = "Start drive"; driveBtn.classList.remove("on"); }
+    }
+    function setRoute(coords) {
+      const data = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } };
+      if (map.getSource("route")) map.getSource("route").setData(data);
+      else {
+        map.addSource("route", { type: "geojson", data, lineMetrics: true });
+        map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 5, 16, 14] } });
+        map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 16, 9], "line-gradient": "#2389cf" } });
+      }
+    }
+    const progressPaint = (p) => p <= 0 ? "#2389cf" : p >= 1 ? "#f4a423" : ["step", ["line-progress"], "#f4a423", p, "#2389cf"];
+    async function drive() {
+      if (traveling) { stopDrive(); setStatus(""); return; }
+      const my = ++driveId;
+      setStatus("Finding places…");
+      const [A, B] = await Promise.all([fromS.get(), toS.get()]);
+      if (my !== driveId) return;
+      if (!A || !B) { setStatus("Please type a start and a destination (city, address or landmark)."); return; }
+      setStatus("Finding the road route…");
+      let route = null;
+      try {
+        const d = await getJSON(`https://router.project-osrm.org/route/v1/driving/${A.lon},${A.lat};${B.lon},${B.lat}?overview=full&geometries=geojson`);
+        if (d && d.code === "Ok" && d.routes && d.routes[0]) route = d.routes[0];
+      } catch (e) {}
+      if (my !== driveId) return;
+      if (!route) { setStatus("No road route found between these places (for example across an ocean). Try two places on the same continent."); return; }
+      const pts = route.geometry.coordinates, cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hav(pts[i - 1], pts[i]));
+      const total = cum[cum.length - 1] || 1, km = route.distance / 1000;
+      const dur = Math.max(15000, Math.min(30000, 15000 + Math.log2(km + 1) * 1500)); // 15–30 seconds
+      const zoom = Math.max(11.2, Math.min(16.6, 17.2 - Math.log2(km + 1) * 0.62));
+      const at = (dist) => {
+        let lo = 0, hi = cum.length - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] < dist) lo = mid; else hi = mid; }
+        const seg = cum[hi] - cum[lo] || 1, t = (dist - cum[lo]) / seg;
+        return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t];
+      };
+      ready(map, () => { setRoute(pts); map.setPaintProperty("route", "line-gradient", progressPaint(0)); });
+      popup.remove();
+      traveling = true; photoMarkers.forEach((p) => p.pin.classList.add("hide"));
+      if (driveBtn) { driveBtn.textContent = "Stop"; driveBtn.classList.add("on"); }
+      if (!car) {
+        const ce = document.createElement("div"); ce.className = "car-marker";
+        ce.innerHTML = '<svg viewBox="0 0 24 40" aria-hidden="true"><rect x="2" y="2" width="20" height="36" rx="7" fill="#e5392d" stroke="#fff" stroke-width="1.6"/><rect x="5" y="9" width="14" height="7" rx="2" fill="#1d3a6b"/><rect x="5.5" y="26" width="13" height="5" rx="2" fill="#1d3a6b"/><rect x="4" y="3.5" width="4" height="2.4" rx="1" fill="#fff6c2"/><rect x="16" y="3.5" width="4" height="2.4" rx="1" fill="#fff6c2"/></svg>';
+        car = new maplibregl.Marker({ element: ce, rotationAlignment: "map", pitchAlignment: "map" });
+      }
+      car.setLngLat(pts[0]).addTo(map);
+      if (title) title.textContent = `${A.short} → ${B.short}`;
+      // fly to the start, then drive
+      await new Promise((res) => { map.flyTo({ center: pts[0], zoom, pitch: 64, bearing: bearingOf(pts[0], at(Math.min(total, 300))), duration: 2500, essential: true }); map.once("moveend", res); });
+      if (my !== driveId) return;
+      const t0 = performance.now();
+      let bearing = map.getBearing(), lastPaint = 0;
+      (function step(now) {
+        if (my !== driveId) return;
+        const k = Math.min(1, (now - t0) / dur);
+        const e = k < 0.08 ? (k / 0.08) ** 2 * 0.04 : k > 0.92 ? 1 - ((1 - k) / 0.08) ** 2 * 0.04 : 0.04 + (k - 0.08) / 0.84 * 0.92; // gentle start & stop
+        const dist = e * total, pos = at(dist), look = at(Math.min(total, dist + Math.max(60, total * 0.01)));
+        const hd = bearingOf(pos, look);
+        let diff = ((hd - bearing + 540) % 360) - 180; bearing = (bearing + diff * 0.06 + 360) % 360; // smooth camera turn
+        car.setLngLat(pos).setRotation(hd);
+        map.jumpTo({ center: pos, bearing, zoom, pitch: 64 });
+        if (now - lastPaint > 120) { lastPaint = now; try { map.setPaintProperty("route", "line-gradient", progressPaint(e)); } catch (er) {} }
+        setStatus(`<b>${esc(A.short)} → ${esc(B.short)}</b> · ${(dist / 1000).toFixed(1)} of ${km.toFixed(1)} km · real driving time about ${fmtDur(route.duration)}`);
+        if (k < 1) requestAnimationFrame(step);
+        else {
+          traveling = false;
+          if (driveBtn) { driveBtn.textContent = "Start drive"; driveBtn.classList.remove("on"); }
+          try { map.setPaintProperty("route", "line-gradient", progressPaint(1)); } catch (er) {}
+          setStatus(`<b>Arrived in ${esc(B.short)}</b> · ${km.toFixed(1)} km by road · about ${fmtDur(route.duration)} driving`);
+          popup.setLngLat(pts[pts.length - 1]).setHTML(pointInfo(B.lon, B.lat, `<div class="pi-title">${esc(B.short)}</div>`)).addTo(map);
+          setTimeout(() => map.fire("moveend"), 300);
+        }
+      })(t0);
+    }
+    if (driveBtn) driveBtn.addEventListener("click", drive);
+    [$("[data-from] input", panel), $("[data-to] input", panel)].forEach((i) => i && i.addEventListener("keydown", (e) => { if (e.key === "Enter" && i.closest("[data-to]")) setTimeout(() => { if (!traveling) drive(); }, 50); }));
   }
 
   /* =========================================================

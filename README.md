@@ -40,7 +40,7 @@ The home-page globe, the project globe and the projection lab use NASA's Blue Ma
 
 **Look & feel:** colours come from the logo (set at the top of `assets/css/style.css`).
 **3D landmarks:** simplified models of famous buildings are defined in `assets/js/landmarks.js` (add more there);
-clicking one shows its real photo and summary from Wikipedia. The 3D city map can fly between places (Travel / world tour).
+clicking one shows its real photo and summary from Wikipedia. The 3D maps have a place search (OpenStreetMap Nominatim) and the city map has a road trip: a car drives the real road route (OSRM) in 15–30 seconds.
 3D place lists are at the top of each map section in `assets/js/maps3d.js`.
 
 ## SEO

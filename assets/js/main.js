@@ -32,10 +32,10 @@ const CONTACT = {
     bar.innerHTML = `<a class="m-wa" data-wa href="#">${WA_SVG} WhatsApp</a><a class="m-ig" data-ig href="#">${IG_SVG} Instagram</a>`;
     document.body.appendChild(bar);
   }
-  if (!/contact\.html$/.test(location.pathname) && !sessionStorage.getItem("gisInviteSeen")) {
+  if (!/(contact|maps)\.html$/.test(location.pathname) && !sessionStorage.getItem("gisInviteSeen")) {
     const card = document.createElement("aside");
     card.className = "invite"; card.setAttribute("aria-label", "Contact invitation");
-    card.innerHTML = `<button class="inv-x" aria-label="Close">×</button><div class="inv-globe" aria-hidden="true"></div>
+    card.innerHTML = `<button class="inv-x" aria-label="Close">×</button>
       <div><strong>Have a GIS or mapping project?</strong><p>Send your idea on WhatsApp or Instagram and get a clear quote and timeline.</p>
       <div class="inv-btns"><a class="btn btn-wa" data-wa href="#">${WA_SVG} WhatsApp</a><a class="btn btn-ig" data-ig href="#">${IG_SVG} Instagram</a></div></div>`;
     document.body.appendChild(card);
