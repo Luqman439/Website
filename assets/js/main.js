@@ -45,26 +45,6 @@ const CONTACT = {
     card.querySelector(".inv-x").addEventListener("click", () => { card.classList.remove("show"); clearTimeout(t); sessionStorage.setItem("gisInviteSeen", "1"); });
   }
 
-  /* ---------- headings: every "O" becomes a little globe, every word-initial "C" gets an orbit ---------- */
-  $$("h1, h2").forEach((h) => {
-    if (h.closest("[data-noglyph], .maplibregl-popup, .leaflet-popup")) return;
-    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach((node) => {
-      const txt = node.nodeValue;
-      if (!/[oO]|(^|[^A-Za-z])[cC]/.test(txt)) return;
-      const frag = document.createDocumentFragment(); let buf = "";
-      const flush = () => { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ""; } };
-      for (let i = 0; i < txt.length; i++) {
-        const ch = txt[i], prev = i ? txt[i - 1] : (node.previousSibling && node.previousSibling.textContent ? node.previousSibling.textContent.slice(-1) : " ");
-        if (ch === "o" || ch === "O") { flush(); const sp = document.createElement("span"); sp.className = ch === "O" ? "g-o up" : "g-o"; sp.textContent = ch; frag.appendChild(sp); }
-        else if ((ch === "C" || ch === "c") && !/[A-Za-z]/.test(prev)) { flush(); const sp = document.createElement("span"); sp.className = ch === "C" ? "g-c up" : "g-c"; sp.textContent = ch; frag.appendChild(sp); }
-        else buf += ch;
-      }
-      flush(); node.parentNode.replaceChild(frag, node);
-    });
-  });
-
   /* ---------- contact links ---------- */
   const waLink = (msg) => "https://wa.me/" + CONTACT.whatsapp + "?text=" + encodeURIComponent(msg || CONTACT.waMessage);
   $$("[data-wa]").forEach((a) => {

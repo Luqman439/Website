@@ -38,9 +38,9 @@ None of them needs an API key or account.
 The home-page globe, the project globe and the projection lab use NASA's Blue Marble image
 (`assets/img/earth/blue-marble-2048.jpg`, public domain), stored in the site itself.
 
-**Look & feel:** colours come from the logo (set at the top of `assets/css/style.css`). In headings every
-"O" is drawn as a small logo globe and a word-initial "C" gets a satellite orbit (done by `assets/js/main.js`;
-the real letters stay in the page for Google). To switch this off for one heading, add `data-noglyph` to it.
+**Look & feel:** colours come from the logo (set at the top of `assets/css/style.css`).
+**3D landmarks:** simplified models of famous buildings are defined in `assets/js/landmarks.js` (add more there);
+clicking one shows its real photo and summary from Wikipedia. The 3D city map can fly between places (Travel / world tour).
 3D place lists are at the top of each map section in `assets/js/maps3d.js`.
 
 ## SEO
